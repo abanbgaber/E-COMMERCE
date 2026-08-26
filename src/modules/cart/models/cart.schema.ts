@@ -1,13 +1,9 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { Types } from 'mongoose';
-import { Product } from '../../product/entities/product.entity';
-import { User } from '../../user/models/user.schema';
 
+import { User } from '../../user/models/user.schema';
+import { Product } from '../../product/models/product.schema';
 
 @Schema({
   _id: false,
@@ -28,8 +24,7 @@ export class CartItem {
   quantity!: number;
 }
 
-export const CartItemSchema =
-  SchemaFactory.createForClass(CartItem);
+export const CartItemSchema = SchemaFactory.createForClass(CartItem);
 
 @Schema({
   timestamps: true,
@@ -50,5 +45,4 @@ export class Cart {
   items!: CartItem[];
 }
 
-export const CartSchema =
-  SchemaFactory.createForClass(Cart);
+export const CartSchema = SchemaFactory.createForClass(Cart);

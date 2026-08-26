@@ -1,17 +1,14 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { Types } from 'mongoose';
 
 import { BaseDocument } from '../../../common/database/models/base.document';
 import { Category } from '../../category/models/cateogroy.schema';
 import { Brand } from '../../brand/models/brand.scehma';
-import { BaseImage, BaseImageSchema } from '../../../common/database/models/base-image.scjema';
-
-
+import {
+  BaseImage,
+  BaseImageSchema,
+} from '../../../common/database/models/base-image.scjema';
 
 @Schema({
   timestamps: true,
@@ -63,9 +60,9 @@ export class Product extends BaseDocument {
   brand!: Types.ObjectId;
 
   @Prop({
-  trim: true,
-})
-mainImageKey?: string
+    trim: true,
+  })
+  mainImageKey?: string;
 
   @Prop({
     type: [BaseImageSchema],
@@ -80,5 +77,4 @@ mainImageKey?: string
   isActive!: boolean;
 }
 
-export const ProductSchema =
-  SchemaFactory.createForClass(Product)
+export const ProductSchema = SchemaFactory.createForClass(Product);

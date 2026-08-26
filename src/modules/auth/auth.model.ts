@@ -10,9 +10,7 @@ export const AuthModel = JwtModule.registerAsync({
     secret: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
 
     signOptions: {
-      expiresIn: config.getOrThrow<StringValue>(
-        'JWT_ACCESS_EXPIRES_IN',
-      ),
+      expiresIn: config.getOrThrow<StringValue>('JWT_ACCESS_EXPIRES_IN'),
     },
   }),
 });

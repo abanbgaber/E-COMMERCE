@@ -1,13 +1,10 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { BaseDocument } from '../../../common/database/models/base.document';
-import { BaseImage, BaseImageSchema } from '../../../common/database/models/base-image.scjema';
-
-
+import {
+  BaseImage,
+  BaseImageSchema,
+} from '../../../common/database/models/base-image.scjema';
 
 @Schema({
   timestamps: true,
@@ -44,5 +41,4 @@ export class Brand extends BaseDocument {
   isActive?: boolean;
 }
 
-export const BrandSchema =
-  SchemaFactory.createForClass(Brand);
+export const BrandSchema = SchemaFactory.createForClass(Brand);

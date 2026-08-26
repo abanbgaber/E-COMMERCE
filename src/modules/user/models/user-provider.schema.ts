@@ -24,13 +24,10 @@ export class UserProvider {
   })
   email?: string;
 
-
-
   @Prop({
     default: Date.now,
   })
   linkedAt?: Date;
 }
 
-export const UserProviderSchema =
-  SchemaFactory.createForClass(UserProvider);
+export const UserProviderSchema = SchemaFactory.createForClass(UserProvider);

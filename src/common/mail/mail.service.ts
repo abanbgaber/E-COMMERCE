@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 
@@ -9,57 +6,43 @@ import * as nodemailer from 'nodemailer';
 export class MailService {
   private readonly transporter: nodemailer.Transporter;
 
-  constructor(
-    private readonly configService: ConfigService,
-  ) {
+  constructor(private readonly configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
       host: this.configService.get<string>('MAIL_HOST'),
-      port: Number(
-        this.configService.get<number>('MAIL_PORT'),
-      ),
+      port: Number(this.configService.get<number>('MAIL_PORT')),
       secure: false,
       auth: {
         user: this.configService.get<string>('MAIL_USER'),
         pass: this.configService.get<string>('MAIL_PASSWORD'),
       },
-      tls:{
-        rejectUnauthorized:false
-      }
+      tls: {
+        rejectUnauthorized: false,
+      },
     });
   }
 
-  async sendMail(
-    to: string,
-    subject: string,
-    html: string,
-  ): Promise<void> {
+  async sendMail(to: string, subject: string, html: string): Promise<void> {
     try {
       const info = await this.transporter.sendMail({
-        from:
-          this.configService.get<string>('MAIL_FROM'),
+        from: this.configService.get<string>('MAIL_FROM'),
         to,
         subject,
         html,
       });
-      console.log(info)
+      console.log(info);
     } catch (error) {
-      console.log(error)
-      throw new InternalServerErrorException(
-        'Failed to send email',
-      );
+      console.log(error);
+      throw new InternalServerErrorException('Failed to send email');
     }
   }
 
-  async sendOtp(
-    email: string,
-    otp: string,
-  ): Promise<void> {
+  async sendOtp(email: string, otp: string): Promise<void> {
     console.log('Sending OTP to:', email);
-  console.log('OTP:', otp);
+    console.log('OTP:', otp);
     await this.sendMail(
       email,
       'Verify your email',
-      
+
       `<div style="font-family:Arial;padding:20px">
         <h2>Email Verification</h2>
 
@@ -82,19 +65,16 @@ export class MailService {
         Ignore this email if you didn't request it.
         </p>
       </div>
-      ,`
+      ,`,
     );
   }
 
-  async sendResetPasswordOtp(
-    email: string,
-    otp: string,
-  ): Promise<void> {
+  async sendResetPasswordOtp(email: string, otp: string): Promise<void> {
     await this.sendMail(
       email,
       'Reset Password',
-      
-     ` <div style="font-family:Arial;padding:20px">
+
+      ` <div style="font-family:Arial;padding:20px">
         <h2>Reset Password</h2>
 
         <p>Your OTP is:</p>
@@ -112,14 +92,11 @@ export class MailService {
         <strong>10 minutes</strong>.
         </p>
       </div>
-      ,`
+      ,`,
     );
   }
 
-  async sendWelcomeEmail(
-    email: string,
-    firstName: string,
-  ): Promise<void> {
+  async sendWelcomeEmail(email: string, firstName: string): Promise<void> {
     await this.sendMail(
       email,
       'Welcome',
@@ -134,10 +111,10 @@ export class MailService {
         </p>
 
         <p>
-        Thank you for joining us ❤️
+        Thank you for joining us 
         </p>
       </div>
-      ,`
+      ,`,
     );
   }
 }

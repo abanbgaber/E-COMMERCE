@@ -1,8 +1,5 @@
-import{
-  BadRequestException,
-  Injectable,
-} from '@nestjs/common';
-import 'multer'
+import { BadRequestException, Injectable } from '@nestjs/common';
+import 'multer';
 import { ConfigService } from '@nestjs/config';
 
 import {
@@ -21,62 +18,34 @@ import { extname } from 'path';
 export class AwsService {
   private readonly s3Client: S3Client;
 
-  constructor(
-    private readonly configService: ConfigService,
-  ) {
+  constructor(private readonly configService: ConfigService) {
     this.s3Client = new S3Client({
-      region: this.configService.getOrThrow<string>(
-        'aws.region',
-      ),
+      region: this.configService.getOrThrow<string>('aws.region'),
 
       credentials: {
-        accessKeyId:
-          this.configService.getOrThrow<string>(
-            'aws.accessKeyId',
-          ),
+        accessKeyId: this.configService.getOrThrow<string>('aws.accessKeyId'),
 
-        secretAccessKey:
-          this.configService.getOrThrow<string>(
-            'aws.secretAccessKey',
-          ),
+        secretAccessKey: this.configService.getOrThrow<string>(
+          'aws.secretAccessKey',
+        ),
       },
     });
   }
 
-  // =====================================================
-  // UPLOAD FILE
-  // =====================================================
-
-  async uploadFile(
-    file: Express.Multer.File,
-    folder: string,
-  ) {
+  async uploadFile(file: Express.Multer.File, folder: string) {
     if (!file) {
-      throw new BadRequestException(
-        'File is required',
-      );
+      throw new BadRequestException('File is required');
     }
 
-    const bucketName =
-      this.configService.getOrThrow<string>(
-        'aws.bucketName',
-      );
+    const bucketName = this.configService.getOrThrow<string>('aws.bucketName');
 
-    // Maximum file size = 5 MB
     const maxFileSize = 5 * 1024 * 1024;
 
     if (file.size > maxFileSize) {
-      throw new BadRequestException(
-        'File size must not exceed 5 MB',
-      );
+      throw new BadRequestException('File size must not exceed 5 MB');
     }
 
-    // Allowed image types
-    const allowedMimeTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-    ];
+    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
     if (!allowedMimeTypes.includes(file.mimetype)) {
       throw new BadRequestException(
@@ -84,15 +53,10 @@ export class AwsService {
       );
     }
 
-    // Get extension safely
-    const extension = extname(
-      file.originalname,
-    ).toLowerCase();
+    const extension = extname(file.originalname).toLowerCase();
 
-    // Generate unique file name
     const fileName = `${randomUUID()}${extension}`;
 
-    // Remove dangerous characters from folder
     const safeFolder = folder
       .replace(/\\/g, '/')
       .replace(/^\/+|\/+$/g, '')
@@ -120,20 +84,11 @@ export class AwsService {
     };
   }
 
-  // =====================================================
-  // DELETE FILE
-  // =====================================================
-
   async deleteFile(key: string) {
-    const bucketName =
-      this.configService.getOrThrow<string>(
-        'aws.bucketName',
-      );
+    const bucketName = this.configService.getOrThrow<string>('aws.bucketName');
 
     if (!key) {
-      throw new BadRequestException(
-        'File key is required',
-      );
+      throw new BadRequestException('File key is required');
     }
 
     await this.s3Client.send(
@@ -149,23 +104,11 @@ export class AwsService {
     };
   }
 
-  // =====================================================
-  // GET SIGNED URL
-  // =====================================================
-
-  async getSignedUrl(
-    key: string,
-    expiresIn = 3600,
-  ) {
-    const bucketName =
-      this.configService.getOrThrow<string>(
-        'aws.bucketName',
-      );
+  async getSignedUrl(key: string, expiresIn = 3600) {
+    const bucketName = this.configService.getOrThrow<string>('aws.bucketName');
 
     if (!key) {
-      throw new BadRequestException(
-        'File key is required',
-      );
+      throw new BadRequestException('File key is required');
     }
 
     const command = new GetObjectCommand({
@@ -173,24 +116,14 @@ export class AwsService {
       Key: key,
     });
 
-    const url = await getSignedUrl(
-      this.s3Client,
-      command,
-      {
-        expiresIn,
-      },
-    );
+    const url = await getSignedUrl(this.s3Client, command, {
+      expiresIn,
+    });
 
     return url;
   }
 
-  // =====================================================
-  // DELETE FILE IF EXISTS
-  // =====================================================
-
-  async deleteFileIfExists(
-    key?: string,
-  ) {
+  async deleteFileIfExists(key?: string) {
     if (!key) {
       return;
     }
@@ -198,4 +131,3 @@ export class AwsService {
     await this.deleteFile(key);
   }
 }
- 

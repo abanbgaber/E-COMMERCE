@@ -6,12 +6,8 @@ import { BaseRepository } from '../../common/database/repositories/base.reposito
 import { OrderDocument } from './models/order.type';
 import { Order } from './models/order.schema';
 
-
-
 @Injectable()
-export class OrderRepository
-  extends BaseRepository<OrderDocument>
-{
+export class OrderRepository extends BaseRepository<OrderDocument> {
   constructor(
     @InjectModel(Order.name)
     private readonly orderModel: Model<OrderDocument>,

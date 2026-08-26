@@ -5,8 +5,6 @@ import { BaseRepository } from '../../common/database/repositories/base.reposito
 import { CartDocument } from './models/cart.type';
 import { Cart } from './models/cart.schema';
 
-
-
 @Injectable()
 export class CartRepository extends BaseRepository<CartDocument> {
   constructor(

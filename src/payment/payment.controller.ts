@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Req,
-  Headers,
-  
-} from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Headers } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { PaymentService } from './payment.service';
@@ -17,9 +9,7 @@ import { Public } from '../common/decorators/bublic.decorator';
 
 @Controller('payments')
 export class PaymentController {
-  constructor(
-    private readonly paymentService: PaymentService,
-  ) {}
+  constructor(private readonly paymentService: PaymentService) {}
 
   @Post()
   async createPayment(
@@ -29,10 +19,7 @@ export class PaymentController {
     @Body()
     createPaymentDto: CreatePaymentDto,
   ) {
-    return this.paymentService.createPayment(
-      userId,
-      createPaymentDto,
-    );
+    return this.paymentService.createPayment(userId, createPaymentDto);
   }
   @Public()
   @Get('success')
@@ -52,72 +39,22 @@ export class PaymentController {
   }
 
   @Public()
-@Post('webhook')
-async handleWebhook(
-  @Req() req: RawBodyRequest<Request>,
-  @Headers('stripe-signature') signature: string,
-) {
-  return this.paymentService.handleWebhook(
-    req.rawBody!,
-    signature,
-  );
-}
+  @Post('webhook')
+  async handleWebhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('stripe-signature') signature: string,
+  ) {
+    return this.paymentService.handleWebhook(req.rawBody!, signature);
+  }
 
- /* @Post('webhook')
-async handleWebhook(
- // @Req() req: Request,
- @Req() req: RawBodyRequest<Request>
-  @Headers('stripe-signature') signature: string,
-) {
-  return this.paymentService.handleWebhook(
-    req.rawBody,
-    signature,
-  );
-}*/
-@Post('refund')
-async refundPayment(
-  @CurrentUser('sub')
-  userId: string,
-
-  @Body('orderId')
-  orderId: string,
-) {
-  return this.paymentService.refundPayment(
-    userId,
-    orderId,
-  );
-}
-}
-
-
-/*import {
-  Body,
-  Controller,
-  Post,
-} from '@nestjs/common';
-
-import { PaymentService } from './payment.service';
-
-import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { CreatePaymentDto } from './dto/dto';
-
-@Controller('payments')
-export class PaymentController {
-  constructor(
-    private readonly paymentService: PaymentService,
-  ) {}
-
-  @Post()
-  async createPayment(
+  @Post('refund')
+  async refundPayment(
     @CurrentUser('sub')
     userId: string,
 
-    @Body()
-    createPaymentDto: CreatePaymentDto,
+    @Body('orderId')
+    orderId: string,
   ) {
-    return this.paymentService.createPayment(
-      userId,
-      createPaymentDto,
-    );
+    return this.paymentService.refundPayment(userId, orderId);
   }
-}*/
+}

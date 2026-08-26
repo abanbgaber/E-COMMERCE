@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { randomUUID } from 'crypto'
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class JwtTokenService {
@@ -12,9 +12,7 @@ export class JwtTokenService {
 
   generateAccessToken(payload: Record<string, any>): string {
     return this.jwtService.sign(payload, {
-      secret: this.configService.getOrThrow<string>(
-        'JWT_ACCESS_SECRET',
-      ),
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
       expiresIn: this.configService.getOrThrow<string>(
         'JWT_ACCESS_EXPIRES_IN',
       ) as any,
@@ -24,49 +22,35 @@ export class JwtTokenService {
 
   generateRefreshToken(payload: Record<string, any>): string {
     return this.jwtService.sign(payload, {
-      secret: this.configService.getOrThrow<string>(
-        'JWT_REFRESH_SECRET',
-      ),
+      secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
       expiresIn: this.configService.getOrThrow<string>(
         'JWT_REFRESH_EXPIRES_IN',
       ) as any,
     });
   }
 
-generatePasswordResetToken(payload: {
-  sub: string;
-  email: string;
-}) {
-  return this.jwtService.sign(payload, {
-    secret: this.configService.getOrThrow<string>(
-      'JWT_ACCESS_SECRET',
-    ),
-    expiresIn: '10m',
-  });
-}
+  generatePasswordResetToken(payload: { sub: string; email: string }) {
+    return this.jwtService.sign(payload, {
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+      expiresIn: '10m',
+    });
+  }
 
-verifyPasswordResetToken(token: string) {
-  return this.jwtService.verify(token, {
-    secret: this.configService.getOrThrow<string>(
-      'JWT_ACCESS_SECRET',
-    ),
-  });
-}
-
+  verifyPasswordResetToken(token: string) {
+    return this.jwtService.verify(token, {
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
+    });
+  }
 
   verifyAccessToken(token: string) {
     return this.jwtService.verify(token, {
-      secret: this.configService.getOrThrow<string>(
-        'JWT_ACCESS_SECRET',
-      ),
+      secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
     });
   }
 
   verifyRefreshToken(token: string) {
     return this.jwtService.verify(token, {
-      secret: this.configService.getOrThrow<string>(
-        'JWT_REFRESH_SECRET',
-      ),
+      secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
     });
   }
 

@@ -1,8 +1,4 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 import { Types } from 'mongoose';
 
@@ -16,31 +12,19 @@ import {
   BaseImageSchema,
 } from '../../../common/database/models/base-image.scjema';
 
-import {
-  Address,
-  AddressSchema,
-} from './address.schema';
+import { Address, AddressSchema } from './address.schema';
 import { OrderStatus, PaymentStatus } from '../type';
-
 
 @Schema({
   _id: false,
 })
 export class OrderItem {
-  // =========================
-  // ORIGINAL PRODUCT
-  // =========================
-
   @Prop({
     type: Types.ObjectId,
     ref: Product.name,
     required: true,
   })
   product!: Types.ObjectId;
-
-  // =========================
-  // PRODUCT SNAPSHOT
-  // =========================
 
   @Prop({
     required: true,
@@ -68,19 +52,11 @@ export class OrderItem {
   })
   images!: BaseImage[];
 
-  // =========================
-  // QUANTITY
-  // =========================
-
   @Prop({
     required: true,
     min: 1,
   })
   quantity!: number;
-
-  // =========================
-  // SUBTOTAL
-  // =========================
 
   @Prop({
     required: true,
@@ -89,27 +65,18 @@ export class OrderItem {
   subtotal!: number;
 }
 
-export const OrderItemSchema =
-  SchemaFactory.createForClass(OrderItem);
+export const OrderItemSchema = SchemaFactory.createForClass(OrderItem);
 
 @Schema({
   timestamps: true,
 })
 export class Order extends BaseDocument {
-  // =========================
-  // USER
-  // =========================
-
   @Prop({
     type: Types.ObjectId,
     ref: User.name,
     required: true,
   })
   user!: Types.ObjectId;
-
-  // =========================
-  // ITEMS
-  // =========================
 
   @Prop({
     type: [OrderItemSchema],
@@ -118,19 +85,11 @@ export class Order extends BaseDocument {
   })
   items!: OrderItem[];
 
-  // =========================
-  // SHIPPING ADDRESS
-  // =========================
-
   @Prop({
     type: AddressSchema,
     required: true,
   })
   shippingAddress!: Address;
-
-  // =========================
-  // PRICES
-  // =========================
 
   @Prop({
     required: true,
@@ -151,20 +110,12 @@ export class Order extends BaseDocument {
   })
   total!: number;
 
-  // =========================
-  // ORDER STATUS
-  // =========================
-
   @Prop({
     type: String,
     enum: Object.values(OrderStatus),
     default: OrderStatus.PENDING,
   })
   status!: OrderStatus;
-
-  // =========================
-  // PAYMENT STATUS
-  // =========================
 
   @Prop({
     type: String,
@@ -174,8 +125,7 @@ export class Order extends BaseDocument {
   paymentStatus!: PaymentStatus;
 
   @Prop()
-stripePaymentIntentId?: string;
+  stripePaymentIntentId?: string;
 }
 
-export const OrderSchema =
-  SchemaFactory.createForClass(Order);
+export const OrderSchema = SchemaFactory.createForClass(Order);

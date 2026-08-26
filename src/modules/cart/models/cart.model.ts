@@ -1,7 +1,4 @@
-import {
-  Cart,
-  CartSchema,
-} from './cart.schema';
+import { Cart, CartSchema } from './cart.schema';
 
 export const CartModel = {
   name: Cart.name,

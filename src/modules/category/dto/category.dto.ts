@@ -1,8 +1,8 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Transform, Type } from 'class-transformer';
 import {
-    IsEnum,
-    IsInt,
+  IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -14,10 +14,6 @@ import {
 } from 'class-validator';
 
 export class CreateCategoryDto {
-  // =========================
-  // NAME
-  // =========================
-
   @IsString({
     message: 'Category name must be a string',
   })
@@ -25,23 +21,13 @@ export class CreateCategoryDto {
     message: 'Category name is required',
   })
   @MinLength(2, {
-    message:
-      'Category name must be at least 2 characters long',
+    message: 'Category name must be at least 2 characters long',
   })
   @MaxLength(100, {
-    message:
-      'Category name must be at most 100 characters long',
+    message: 'Category name must be at most 100 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   name!: string;
-
-  // =========================
-  // SLUG
-  // =========================
 
   @IsString({
     message: 'Category slug must be a string',
@@ -50,46 +36,31 @@ export class CreateCategoryDto {
     message: 'Category slug is required',
   })
   @MinLength(2, {
-    message:
-      'Category slug must be at least 2 characters long',
+    message: 'Category slug must be at least 2 characters long',
   })
   @MaxLength(150, {
-    message:
-      'Category slug must be at most 150 characters long',
+    message: 'Category slug must be at most 150 characters long',
   })
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message:
       'Category slug must contain only lowercase letters, numbers, and hyphens',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   slug!: string;
 
-  // =========================
-  // DESCRIPTION
-  // =========================
-
   @IsOptional()
   @IsString({
-    message:
-      'Category description must be a string',
+    message: 'Category description must be a string',
   })
   @MinLength(10, {
-    message:
-      'Category description must be at least 10 characters long',
+    message: 'Category description must be at least 10 characters long',
   })
   @MaxLength(500, {
-    message:
-      'Category description must be at most 500 characters long',
+    message: 'Category description must be at most 500 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   description?: string;
 }
 export class GetCategoriesDto {
@@ -120,24 +91,16 @@ export class GetCategoriesDto {
   @IsString({
     message: 'Search must be a string',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   search?: string;
 
   @IsOptional()
   @IsEnum(['asc', 'desc'], {
-    message:
-      'Sort order must be either asc or desc',
+    message: 'Sort order must be either asc or desc',
   })
   sortOrder?: 'asc' | 'desc';
 }
-export class UpdateCategoryDto extends PartialType(
-  CreateCategoryDto,
-) {}
-
+export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
 
 export class CategoryQueryDto {
   @IsOptional()
@@ -169,4 +132,3 @@ export class CategoryQueryDto {
   @IsString()
   isActive?: string;
 }
-

@@ -15,9 +15,10 @@ import { Cart, CartSchema } from './models/cart.schema';
         schema: CartSchema,
       },
     ]),
-    ProductModule],
+    ProductModule,
+  ],
   controllers: [CartController],
-  providers: [CartService,CartRepository],
-  exports: [CartService,CartRepository]
+  providers: [CartService, CartRepository],
+  exports: [CartService, CartRepository],
 })
 export class CartModule {}

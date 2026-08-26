@@ -5,15 +5,8 @@ import { StripeModule } from '../stripe/stripe.module';
 import { OrderModule } from '../modules/order/order.module';
 
 @Module({
-  imports: [
-    StripeModule,
-    OrderModule,
-  ],
-  controllers: [
-    PaymentController,
-  ],
-  providers: [
-    PaymentService,
-  ],
+  imports: [StripeModule, OrderModule],
+  controllers: [PaymentController],
+  providers: [PaymentService],
 })
 export class PaymentModule {}

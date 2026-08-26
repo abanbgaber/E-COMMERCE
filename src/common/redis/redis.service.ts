@@ -1,7 +1,4 @@
-import {
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './redis.constant';
@@ -13,64 +10,37 @@ export class RedisService {
     private readonly redis: Redis,
   ) {}
 
-  async set(
-    key: string,
-    value: string,
-    ttl?: number,
-  ): Promise<'OK' | null> {
+  async set(key: string, value: string, ttl?: number): Promise<'OK' | null> {
     if (ttl) {
-      return this.redis.set(
-        key,
-        value,
-        'EX',
-        ttl,
-      );
+      return this.redis.set(key, value, 'EX', ttl);
     }
 
-    return this.redis.set(
-      key,
-      value,
-    );
+    return this.redis.set(key, value);
   }
 
-  async get(
-    key: string,
-  ): Promise<string | null> {
+  async get(key: string): Promise<string | null> {
     return this.redis.get(key);
   }
 
-  async delete(
-    key: string,
-  ): Promise<number> {
+  async delete(key: string): Promise<number> {
     return this.redis.del(key);
   }
 
-  async exists(
-    key: string,
-  ): Promise<boolean> {
-    const result =
-      await this.redis.exists(key);
+  async exists(key: string): Promise<boolean> {
+    const result = await this.redis.exists(key);
 
     return result === 1;
   }
 
-  async expire(
-    key: string,
-    seconds: number,
-  ): Promise<number> {
-    return this.redis.expire(
-      key,
-      seconds,
-    );
+  async expire(key: string, seconds: number): Promise<number> {
+    return this.redis.expire(key, seconds);
   }
 
   async ping(): Promise<string> {
     return this.redis.ping();
   }
 
-  async isAccessTokenBlacklisted(
-    jti: string,
-  ): Promise<boolean> {
+  async isAccessTokenBlacklisted(jti: string): Promise<boolean> {
     const key = `blacklist:access:${jti}`;
 
     return this.exists(key);
@@ -82,117 +52,31 @@ export class RedisService {
   ): Promise<string | null> {
     const key = `blacklist:access:${jti}`;
 
-    return this.set(
-      key,
-      'revoked',
-      expiresIn,
-    );
+    return this.set(key, 'revoked', expiresIn);
   }
   async setUserSessionsRevokedAt(
-  userId: string,
-  timestamp: number,
-): Promise<'OK' | null> {
-  const key = `auth:revoke-all:${userId}`;
+    userId: string,
+    timestamp: number,
+  ): Promise<'OK' | null> {
+    const key = `auth:revoke-all:${userId}`;
 
-  return this.set(
-    key,
-    timestamp.toString(),
-  );
-}
-
-async getUserSessionsRevokedAt(
-  userId: string,
-): Promise<number | null> {
-  const key = `auth:revoke-all:${userId}`;
-
-  const value = await this.get(key);
-
-  return value ? Number(value) : null;
-}
-async deleteByPattern(
-  pattern: string,
-): Promise<number> {
-  const keys = await this.redis.keys(
-    pattern,
-  );
-
-  if (!keys.length) {
-    return 0;
+    return this.set(key, timestamp.toString());
   }
 
-  return this.redis.del(...keys);
-}
-}
+  async getUserSessionsRevokedAt(userId: string): Promise<number | null> {
+    const key = `auth:revoke-all:${userId}`;
 
+    const value = await this.get(key);
 
-/*import {
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+    return value ? Number(value) : null;
+  }
+  async deleteByPattern(pattern: string): Promise<number> {
+    const keys = await this.redis.keys(pattern);
 
-import Redis from 'ioredis';
-import { REDIS_CLIENT } from './redis.constant';
-
-@Injectable()
-export class RedisService {
-  constructor(
-    @Inject(REDIS_CLIENT)
-    private readonly redis: Redis,
-  ) {}
-
-  async set(
-    key: string,
-    value: string,
-    ttl?: number,
-  ): Promise<'OK' | null> {
-    if (ttl) {
-      return this.redis.set(
-        key,
-        value,
-        'EX',
-        ttl,
-      );
+    if (!keys.length) {
+      return 0;
     }
 
-    return this.redis.set(
-      key,
-      value,
-    );
+    return this.redis.del(...keys);
   }
-
-  async get(
-    key: string,
-  ): Promise<string | null> {
-    return this.redis.get(key);
-  }
-
-  async delete(
-    key: string,
-  ): Promise<number> {
-    return this.redis.del(key);
-  }
-
-  async exists(
-    key: string,
-  ): Promise<boolean> {
-    const result =
-      await this.redis.exists(key);
-
-    return result === 1;
-  }
-
-  async expire(
-    key: string,
-    seconds: number,
-  ): Promise<number> {
-    return this.redis.expire(
-      key,
-      seconds,
-    );
-  }
-  async ping(): Promise<string> {
-  return this.redis.ping();
 }
-
-
-}*/

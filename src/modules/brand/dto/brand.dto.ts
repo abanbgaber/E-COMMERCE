@@ -1,8 +1,8 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { Transform, Type } from 'class-transformer';
 import {
-    IsEnum,
-    IsInt,
+  IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -25,18 +25,12 @@ export class CreateBrandDto {
     message: 'Brand name is required',
   })
   @MinLength(2, {
-    message:
-      'Brand name must be at least 2 characters long',
+    message: 'Brand name must be at least 2 characters long',
   })
   @MaxLength(100, {
-    message:
-      'Brand name must be at most 100 characters long',
+    message: 'Brand name must be at most 100 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   name!: string;
 
   // =========================
@@ -50,21 +44,17 @@ export class CreateBrandDto {
     message: 'Brand slug is required',
   })
   @MinLength(2, {
-    message:
-      'Brand slug must be at least 2 characters long',
+    message: 'Brand slug must be at least 2 characters long',
   })
   @MaxLength(150, {
-    message:
-      'Brand slug must be at most 150 characters long',
+    message: 'Brand slug must be at most 150 characters long',
   })
   @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
     message:
       'Brand slug must contain only lowercase letters, numbers, and hyphens',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   slug!: string;
 
@@ -77,18 +67,12 @@ export class CreateBrandDto {
     message: 'Brand description must be a string',
   })
   @MinLength(10, {
-    message:
-      'Brand description must be at least 10 characters long',
+    message: 'Brand description must be at least 10 characters long',
   })
   @MaxLength(500, {
-    message:
-      'Brand description must be at most 500 characters long',
+    message: 'Brand description must be at most 500 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   description?: string;
 }
 export class GetBrandsDto {
@@ -119,27 +103,17 @@ export class GetBrandsDto {
   @IsString({
     message: 'Search must be a string',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   search?: string;
 
   @IsOptional()
   @IsEnum(['asc', 'desc'], {
-    message:
-      'Sort order must be either asc or desc',
+    message: 'Sort order must be either asc or desc',
   })
   sortOrder?: 'asc' | 'desc';
 }
 
-
-
-
-export class UpdateBrandDto extends PartialType(
-  CreateBrandDto,
-) {}
+export class UpdateBrandDto extends PartialType(CreateBrandDto) {}
 
 export class BrandQueryDto {
   @IsOptional()

@@ -14,65 +14,37 @@ import { Gender, Role, UserStatus } from '../../../common/enums/user.enums';
 import { Transform, Type } from 'class-transformer';
 
 export class UpdateProfileDto {
-  // =========================
-  // FIRST NAME
-  // =========================
-
   @IsOptional()
   @IsString({
     message: 'First name must be a string',
   })
   @MinLength(2, {
-    message:
-      'First name must be at least 2 characters long',
+    message: 'First name must be at least 2 characters long',
   })
   @MaxLength(50, {
-    message:
-      'First name must be at most 50 characters long',
+    message: 'First name must be at most 50 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   firstName?: string;
-
-  // =========================
-  // LAST NAME
-  // =========================
 
   @IsOptional()
   @IsString({
     message: 'Last name must be a string',
   })
   @MinLength(2, {
-    message:
-      'Last name must be at least 2 characters long',
+    message: 'Last name must be at least 2 characters long',
   })
   @MaxLength(50, {
-    message:
-      'Last name must be at most 50 characters long',
+    message: 'Last name must be at most 50 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   lastName?: string;
-
-  // =========================
-  // GENDER
-  // =========================
 
   @IsOptional()
   @IsEnum(Gender, {
     message: 'Invalid gender',
   })
   gender?: Gender;
-
-  // =========================
-  // DATE OF BIRTH
-  // =========================
 
   @IsOptional()
   @IsDateString(
@@ -83,19 +55,11 @@ export class UpdateProfileDto {
   )
   dateOfBirth?: string;
 
-  // =========================
-  // PHONE
-  // =========================
-
   @IsOptional()
   @IsPhoneNumber('EG', {
     message: 'Invalid Egyptian phone number',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   phone?: string;
 }
 

@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-
 import { CategoryController } from './category.controller';
 import { CategoryService } from './category.service';
 import { CategoryRepository } from './category.repository';
@@ -17,18 +16,10 @@ import { Category, CategorySchema } from './models/cateogroy.schema';
     ]),
   ],
 
-  controllers: [
-    CategoryController,
-  ],
+  controllers: [CategoryController],
 
-  providers: [
-    CategoryService,
-    CategoryRepository,
-  ],
+  providers: [CategoryService, CategoryRepository],
 
-  exports: [
-    CategoryService,
-    CategoryRepository,
-  ],
+  exports: [CategoryService, CategoryRepository],
 })
 export class CategoryModule {}

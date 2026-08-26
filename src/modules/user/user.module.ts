@@ -5,9 +5,9 @@ import { UserModel } from './models/user.model';
 import { UserRepository } from './user.repository';
 
 @Module({
-  imports:[UserModel],
+  imports: [UserModel],
   controllers: [UserController],
-  providers: [UserService,UserRepository],
-  exports: [UserService,UserRepository]
+  providers: [UserService, UserRepository],
+  exports: [UserService, UserRepository],
 })
 export class UserModule {}

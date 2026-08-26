@@ -7,92 +7,39 @@ import {
 
 import { Reflector } from '@nestjs/core';
 
-import {
-  Permission,
-} from '../../../common/enums/permission.enums';
+import { Permission } from '../../../common/enums/permission.enums';
 
-import {
-  PERMISSIONS_KEY,
-} from '../../../common/decorators/permission.decorator';
+import { PERMISSIONS_KEY } from '../../../common/decorators/permission.decorator';
 
-import {
-  ROLE_PERMISSIONS,
-} from '../../../common/permissions/role-permission';
+import { ROLE_PERMISSIONS } from '../../../common/permissions/role-permission';
 
 @Injectable()
-export class PermissionsGuard
-  implements CanActivate
-{
-  constructor(
-    private readonly reflector: Reflector,
-  ) {}
+export class PermissionsGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
 
-  canActivate(
-    context: ExecutionContext,
-  ): boolean {
-    // =====================================================
-    // GET REQUIRED PERMISSIONS
-    // =====================================================
+  canActivate(context: ExecutionContext): boolean {
+    const requiredPermissions = this.reflector.getAllAndOverride<Permission[]>(
+      PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
-    const requiredPermissions =
-      this.reflector.getAllAndOverride<
-        Permission[]
-      >(
-        PERMISSIONS_KEY,
-        [
-          context.getHandler(),
-          context.getClass(),
-        ],
-      );
-
-    // =====================================================
-    // NO PERMISSIONS REQUIRED
-    // =====================================================
-
-    if (
-      !requiredPermissions?.length
-    ) {
+    if (!requiredPermissions?.length) {
       return true;
     }
 
-    // =====================================================
-    // GET CURRENT USER
-    // =====================================================
+    const request = context.switchToHttp().getRequest();
 
-    const request =
-      context
-        .switchToHttp()
-        .getRequest();
-
-    const user =
-      request.user;
+    const user = request.user;
 
     if (!user) {
-      throw new ForbiddenException(
-        'User not found',
-      );
+      throw new ForbiddenException('User not found');
     }
 
-    // =====================================================
-    // GET ROLE PERMISSIONS
-    // =====================================================
+    const userPermissions = ROLE_PERMISSIONS[user.role] ?? [];
 
-    const userPermissions =
-      ROLE_PERMISSIONS[
-        user.role
-      ] ?? [];
-
-    // =====================================================
-    // CHECK PERMISSIONS
-    // =====================================================
-
-    const hasPermissions =
-      requiredPermissions.every(
-        (permission) =>
-          userPermissions.includes(
-            permission,
-          ),
-      );
+    const hasPermissions = requiredPermissions.every((permission) =>
+      userPermissions.includes(permission),
+    );
 
     if (!hasPermissions) {
       throw new ForbiddenException(

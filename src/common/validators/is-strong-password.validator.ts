@@ -7,9 +7,7 @@ import {
   name: 'IsStrongPassword',
   async: false,
 })
-export class IsStrongPassword
-  implements ValidatorConstraintInterface
-{
+export class IsStrongPassword implements ValidatorConstraintInterface {
   validate(password: string): boolean {
     if (!password) return false;
 

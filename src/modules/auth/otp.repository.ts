@@ -6,8 +6,6 @@ import { BaseRepository } from '../../common/database/repositories/base.reposito
 import { OtpDocument } from './otp.type';
 import { Otp } from './otp.schema';
 
-
-
 @Injectable()
 export class OtpRepository extends BaseRepository<OtpDocument> {
   constructor(
@@ -17,10 +15,7 @@ export class OtpRepository extends BaseRepository<OtpDocument> {
     super(otpModel);
   }
 
-  async findValidOtp(
-    email: string,
-    code: string,
-  ): Promise<OtpDocument | null> {
+  async findValidOtp(email: string, code: string): Promise<OtpDocument | null> {
     return this.findOne({
       email,
       code,
@@ -28,9 +23,7 @@ export class OtpRepository extends BaseRepository<OtpDocument> {
     });
   }
 
-  async findLatestOtp(
-    email: string,
-  ): Promise<OtpDocument | null> {
+  async findLatestOtp(email: string): Promise<OtpDocument | null> {
     return this.otpModel
       .findOne({
         email,

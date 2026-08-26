@@ -1,7 +1,4 @@
-import {
-  registerDecorator,
-  ValidationOptions,
-} from 'class-validator';
+import { registerDecorator, ValidationOptions } from 'class-validator';
 
 import { IsPasswordMatch } from '../validators/is-password.validator';
 
@@ -9,10 +6,7 @@ export function PasswordMatch(
   password: string,
   validationOptions?: ValidationOptions,
 ) {
-  return function (
-    object: object,
-    propertyName: string,
-  ) {
+  return function (object: object, propertyName: string) {
     registerDecorator({
       target: object.constructor,
       propertyName,
@@ -22,28 +16,3 @@ export function PasswordMatch(
     });
   };
 }
-
-
-
-/*import {
-  registerDecorator,
-  ValidationOptions,
-} from 'class-validator';
-import { IsPasswordMatch } from '../validators/is-password.validator';
-
-
-export function PasswordMatch(password,
-  validationOptions?: ValidationOptions,
-) {
-  return function (
-    object: object,
-    propertyName: string,
-  ) {
-    registerDecorator({
-      target: object.constructor,
-      propertyName,
-      options: validationOptions,
-      validator: IsPasswordMatch,
-    });
-  };
-}*/

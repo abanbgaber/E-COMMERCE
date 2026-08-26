@@ -7,7 +7,7 @@ export enum OtpType {
   FORGOT_PASSWORD = 'FORGOT_PASSWORD',
   PHONE_VERIFICATION = 'PHONE_VERIFICATION',
   CHANGE_PHONE = 'CHANGE_PHONE',
-  REACTIVATE_ACCOUNT = 'REACTIVATE_ACCOUNT'
+  REACTIVATE_ACCOUNT = 'REACTIVATE_ACCOUNT',
 }
 
 @Schema({
@@ -35,7 +35,7 @@ export class Otp extends BaseDocument {
 
   @Prop({
     required: true,
-    expires:0
+    expires: 0,
   })
   expiresAt?: Date;
 
@@ -43,7 +43,6 @@ export class Otp extends BaseDocument {
     default: false,
   })
   isUsed?: boolean;
-
 
   @Prop({
     default: 0,

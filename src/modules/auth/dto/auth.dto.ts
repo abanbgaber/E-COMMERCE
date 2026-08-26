@@ -9,54 +9,14 @@ import {
   Matches,
   MaxLength,
   MinLength,
-  ValidateIf,
 } from 'class-validator';
 
 import { Transform } from 'class-transformer';
 
-import { Gender, AuthProvider } from '../../../common/enums/user.enums';
+import { Gender } from '../../../common/enums/user.enums';
 import { PasswordMatch } from '../../../common/decorators/is-password.decorator';
 
-/*export class SignUpDto {
-  @IsString()
-  @MinLength(2)
-  @MaxLength(50)
-  firstName?: string;
-
-  @IsString()
-  @MinLength(2)
-  @MaxLength(50)
-  lastName?: string;
-
-  @IsEmail()
-  @Transform(({ value }) => value?.toLowerCase())
-  email?: string;
-
-  @IsPhoneNumber('EG')
-  phone?: string;
-
-  @IsString()
-  @MinLength(8)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
-    message:
-      'Password must contain uppercase, lowercase, number and special character',
-  })
-  password?: string;
-
-  @ValidateIf((o) => o.provider === AuthProvider.LOCAL)
-  @PasswordMatch('password')
-  confirmPassword?: string;
-
-  @IsOptional()
-  @IsEnum(Gender)
-  gender?: Gender;
-}*/
-
 export class SignUpDto {
-  // =========================
-  // FIRST NAME
-  // =========================
-
   @IsString({
     message: 'First name must be a string',
   })
@@ -64,23 +24,13 @@ export class SignUpDto {
     message: 'First name is required',
   })
   @MinLength(2, {
-    message:
-      'First name must be at least 2 characters long',
+    message: 'First name must be at least 2 characters long',
   })
   @MaxLength(50, {
-    message:
-      'First name must be at most 50 characters long',
+    message: 'First name must be at most 50 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   firstName!: string;
-
-  // =========================
-  // LAST NAME
-  // =========================
 
   @IsString({
     message: 'Last name must be a string',
@@ -89,23 +39,13 @@ export class SignUpDto {
     message: 'Last name is required',
   })
   @MinLength(2, {
-    message:
-      'Last name must be at least 2 characters long',
+    message: 'Last name must be at least 2 characters long',
   })
   @MaxLength(50, {
-    message:
-      'Last name must be at most 50 characters long',
+    message: 'Last name must be at most 50 characters long',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   lastName!: string;
-
-  // =========================
-  // EMAIL
-  // =========================
 
   @IsOptional()
   @IsEmail(
@@ -115,30 +55,16 @@ export class SignUpDto {
     },
   )
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email?: string;
-
-  // =========================
-  // PHONE
-  // =========================
 
   @IsOptional()
   @IsPhoneNumber('EG', {
     message: 'Invalid Egyptian phone number',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   phone?: string;
-
-  // =========================
-  // PASSWORD
-  // =========================
 
   @IsString({
     message: 'Password must be a string',
@@ -147,29 +73,19 @@ export class SignUpDto {
     message: 'Password is required',
   })
   @MinLength(8, {
-    message:
-      'Password must be at least 8 characters long',
+    message: 'Password must be at least 8 characters long',
   })
   @MaxLength(128, {
-    message:
-      'Password must be at most 128 characters long',
+    message: 'Password must be at most 128 characters long',
   })
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
-    {
-      message:
-        'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-    },
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
+    message:
+      'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+  })
   password!: string;
 
-  // =========================
-  // CONFIRM PASSWORD
-  // =========================
-
   @IsString({
-    message:
-      'Confirm password must be a string',
+    message: 'Confirm password must be a string',
   })
   @IsNotEmpty({
     message: 'Confirm password is required',
@@ -179,10 +95,6 @@ export class SignUpDto {
   })
   confirmPassword!: string;
 
-  // =========================
-  // GENDER
-  // =========================
-
   @IsOptional()
   @IsEnum(Gender, {
     message: 'Invalid gender',
@@ -191,10 +103,6 @@ export class SignUpDto {
 }
 
 export class LoginDto {
-  // =========================
-  // EMAIL OR PHONE
-  // =========================
-
   @IsString({
     message: 'Email or phone must be a string',
   })
@@ -202,15 +110,9 @@ export class LoginDto {
     message: 'Email or phone is required',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   emailOrPhone!: string;
-
-  // =========================
-  // PASSWORD
-  // =========================
 
   @IsString({
     message: 'Password must be a string',
@@ -218,28 +120,14 @@ export class LoginDto {
   @IsNotEmpty({
     message: 'Password is required',
   })
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
-    {
-      message:
-        'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-    },
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
+    message:
+      'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+  })
   password!: string;
 }
 
-/*export class LoginDto {
-  @IsNotEmpty()
-  emailOrPhone?: string;
-
-  @IsString()
-  password?: string;
-}*/
 export class VerifyEmailDto {
-  // =========================
-  // EMAIL
-  // =========================
-
   @IsEmail(
     {},
     {
@@ -250,15 +138,9 @@ export class VerifyEmailDto {
     message: 'Email is required',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email!: string;
-
-  // =========================
-  // OTP CODE
-  // =========================
 
   @IsString({
     message: 'Verification code must be a string',
@@ -267,26 +149,18 @@ export class VerifyEmailDto {
     message: 'Verification code is required',
   })
   @Matches(/^\d{6}$/, {
-    message:
-      'Verification code must contain exactly 6 digits',
+    message: 'Verification code must contain exactly 6 digits',
   })
   code!: string;
 }
-/*export class VerifyEmailDto {
-  @IsEmail()
-  @Transform(({ value }) => value?.toLowerCase())
-  email?: string;
-
-  @IsString()
-  @MinLength(6)
-  @MaxLength(6)
-  code?: string;
-}*/
 
 export class ForgotPasswordDto {
-  @IsEmail({}, {
-    message: 'Please provide a valid email address',
-  })
+  @IsEmail(
+    {},
+    {
+      message: 'Please provide a valid email address',
+    },
+  )
   @IsNotEmpty({
     message: 'Email is required',
   })
@@ -294,24 +168,16 @@ export class ForgotPasswordDto {
   email!: string;
 }
 
-/*export class ForgotPasswordDto {
-  @IsEmail()
-  @Transform(({ value }) => value?.toLowerCase())
-  email?: string;
-}*/
 export class ResetPasswordDto {
   @IsString()
   resetToken!: string;
 
   @IsString()
   @MinLength(8)
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
-    {
-      message:
-        'Password must contain uppercase, lowercase, number and special character',
-    },
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
+    message:
+      'Password must contain uppercase, lowercase, number and special character',
+  })
   password!: string;
 
   @PasswordMatch('password')
@@ -334,20 +200,15 @@ export class ChangePasswordDto {
     message: 'New password is required',
   })
   @MinLength(8, {
-    message:
-      'New password must be at least 8 characters long',
+    message: 'New password must be at least 8 characters long',
   })
   @MaxLength(128, {
-    message:
-      'New password must be at most 128 characters long',
+    message: 'New password must be at most 128 characters long',
   })
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
-    {
-      message:
-        'New password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-    },
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
+    message:
+      'New password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+  })
   newPassword!: string;
 
   @IsString({
@@ -358,27 +219,7 @@ export class ChangePasswordDto {
   })
   confirmPassword!: string;
 }
-/*export class ResetPasswordDto {
-  @IsEmail()
-  @Transform(({ value }) => value?.toLowerCase())
-  email?: string;
 
-  @IsString()
-  @MinLength(6)
-  @MaxLength(6)
-  code?: string;
-
-  @IsString()
-  @MinLength(8)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/, {
-    message:
-      'Password must contain uppercase, lowercase, number and special character',
-  })
-  password?: string;
-
-  @PasswordMatch('password')
-  confirmPassword!: string;
-}*/
 export class RefreshTokenDto {
   @IsString({
     message: 'Refresh token must be a string',
@@ -388,10 +229,6 @@ export class RefreshTokenDto {
   })
   refreshToken!: string;
 }
-/*export class RefreshTokenDto {
-  @IsString()
-  refreshToken!: string;
-}*/
 
 export class GoogleLoginDto {
   @IsString()
@@ -403,7 +240,6 @@ export class FacebookLoginDto {
   accessToken!: string;
 }
 
-
 export class VerifyForgotPasswordOtpDto {
   @IsEmail(
     {},
@@ -414,9 +250,7 @@ export class VerifyForgotPasswordOtpDto {
   @IsNotEmpty({
     message: 'Email is required',
   })
-  @Transform(({ value }) =>
-    value?.toLowerCase().trim(),
-  )
+  @Transform(({ value }) => value?.toLowerCase().trim())
   email!: string;
 
   @IsString({
@@ -434,35 +268,34 @@ export class VerifyForgotPasswordOtpDto {
   code!: string;
 }
 
-
-
-
 export class ChangeEmailDto {
-  @IsEmail({}, {
-    message: 'Invalid email format',
-  })
+  @IsEmail(
+    {},
+    {
+      message: 'Invalid email format',
+    },
+  )
   @IsNotEmpty({
     message: 'New email is required',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   newEmail!: string;
 }
 
 export class VerifyChangeEmailOtpDto {
-  @IsEmail({}, {
-    message: 'Invalid email format',
-  })
+  @IsEmail(
+    {},
+    {
+      message: 'Invalid email format',
+    },
+  )
   @IsNotEmpty({
     message: 'Email is required',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   newEmail!: string;
 
@@ -478,9 +311,6 @@ export class VerifyChangeEmailOtpDto {
   code!: string;
 }
 
-
- 
-
 export class ResendVerificationOtpDto {
   @IsEmail(
     {},
@@ -492,13 +322,10 @@ export class ResendVerificationOtpDto {
     message: 'Email is required',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email!: string;
 }
-
 
 export class ReactivateAccountDto {
   @IsString({
@@ -517,9 +344,7 @@ export class ReactivateAccountDto {
     message: 'Email is too long',
   })
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email!: string;
 }
@@ -538,9 +363,7 @@ export class VerifyReactivateAccountDto {
     },
   )
   @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim().toLowerCase()
-      : value,
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
   email!: string;
 

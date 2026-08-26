@@ -1,11 +1,10 @@
 import {
-    IsEnum,
-    IsInt,
+  IsEnum,
+  IsInt,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsPostalCode,
   IsString,
   Max,
   MaxLength,
@@ -14,10 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import {
-  Transform,
-  Type,
-} from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { PartialType } from '@nestjs/mapped-types';
 import { OrderStatus } from '../type';
 
@@ -34,11 +30,7 @@ export class CreateShippingAddressDto {
   @MaxLength(100, {
     message: 'Country cannot exceed 100 characters',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   country!: string;
 
   @IsString({
@@ -53,11 +45,7 @@ export class CreateShippingAddressDto {
   @MaxLength(100, {
     message: 'City cannot exceed 100 characters',
   })
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   city!: string;
 
   @IsString({
@@ -68,11 +56,7 @@ export class CreateShippingAddressDto {
   })
   @MinLength(2)
   @MaxLength(100)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   state!: string;
 
   @IsString()
@@ -81,11 +65,7 @@ export class CreateShippingAddressDto {
   })
   @MinLength(2)
   @MaxLength(200)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   street!: string;
 
   @IsString()
@@ -93,31 +73,19 @@ export class CreateShippingAddressDto {
     message: 'Building is required',
   })
   @MaxLength(50)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   building!: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(20)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   floor?: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(20)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   apartment?: string;
 
   @IsString()
@@ -125,29 +93,16 @@ export class CreateShippingAddressDto {
     message: 'Postal code is required',
   })
   @MaxLength(20)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   postalCode!: string;
 
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  @Transform(({ value }) =>
-    typeof value === 'string'
-      ? value.trim()
-      : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   notes?: string;
 }
 
-/*export class CreateOrderDto {
-  @ValidateNested()
-  @Type(() => CreateShippingAddressDto)
-  shippingAddress!: CreateShippingAddressDto;
-}*/
 export enum OrderSource {
   CART = 'cart',
   PRODUCT = 'product',
@@ -157,10 +112,6 @@ export class CreateOrderDto {
   @IsEnum(OrderSource)
   @IsNotEmpty()
   source!: OrderSource;
-
-  // =========================
-  // BUY NOW PRODUCT
-  // =========================
 
   @IsOptional()
   @IsMongoId({
@@ -173,10 +124,6 @@ export class CreateOrderDto {
   @IsNumber()
   @Min(1)
   quantity?: number;
-
-  // =========================
-  // SHIPPING ADDRESS
-  // =========================
 
   @ValidateNested()
   @Type(() => CreateShippingAddressDto)

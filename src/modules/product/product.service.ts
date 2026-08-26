@@ -6,16 +6,26 @@ import {
 
 import { ProductRepository } from './product.repository';
 
-import { CreateProductDto, DecreaseStockDto, DeleteProductImageDto, GetProductsDto, IncreaseStockDto, ReplaceProductImageDto, SetMainProductImageDto, SetStockDto, UpdateProductDto, UpdateProductPriceDto } from './dto/product.dto';
-
+import {
+  CreateProductDto,
+  DecreaseStockDto,
+  DeleteProductImageDto,
+  GetProductsDto,
+  IncreaseStockDto,
+  ReplaceProductImageDto,
+  SetMainProductImageDto,
+  SetStockDto,
+  UpdateProductDto,
+  UpdateProductPriceDto,
+} from './dto/product.dto';
 
 import { CategoryService } from '../category/category.service';
 import { BrandService } from '../brand/brand.service';
 
 import { AwsService } from '../../common/aws/aws.service';
 import { BaseImage } from '../../common/database/models/base-image.scjema';
-import { CacheService, } from '../../common/cache/cache.service'
-import { Types } from 'mongoose'
+import { CacheService } from '../../common/cache/cache.service';
+import { Types } from 'mongoose';
 import { createCacheHash } from '../../common/cache/cache.utils';
 import { CacheKeys } from '../../common/cache/cache.kays';
 @Injectable()
@@ -25,9 +35,9 @@ export class ProductService {
     private readonly categoryService: CategoryService,
     private readonly brandService: BrandService,
     private readonly awsService: AwsService,
-    private readonly cacheService :CacheService
+    private readonly cacheService: CacheService,
   ) {}
-/*async create(
+  /*async create(
   createProductDto: CreateProductDto,
   userId: string,
   files: Express.Multer.File[] = [],
@@ -48,9 +58,7 @@ export class ProductService {
   const normalizedSlug =
     slug.trim().toLowerCase();
 
-  // =========================
-  // CHECK DUPLICATE NAME
-  // =========================
+  
 
   const existingName =
     await this.productRepository.findByField(
@@ -64,10 +72,7 @@ export class ProductService {
     );
   }
 
-  // =========================
-  // CHECK DUPLICATE SLUG
-  // =========================
-
+ 
   const existingSlug =
     await this.productRepository.findByField(
       'slug',
@@ -80,9 +85,7 @@ export class ProductService {
     );
   }
 
-  // =========================
-  // CHECK CATEGORY
-  // =========================
+ 
 
   const categoryResult =
     await this.categoryService.findById(
@@ -95,10 +98,7 @@ export class ProductService {
     );
   }
 
-  // =========================
-  // CHECK BRAND
-  // =========================
-
+  
   const brandResult =
     await this.brandService.findById(
       brand,
@@ -110,10 +110,7 @@ export class ProductService {
     );
   }
 
-  // =========================
-  // UPLOAD IMAGES
-  // =========================
-
+  
   const images: BaseImage[] = [];
 
   for (const file of files) {
@@ -126,10 +123,7 @@ export class ProductService {
     images.push(image);
   }
 
-  // =========================
-  // CREATE PRODUCT
-  // =========================
-
+  
   const product =
     await this.productRepository.create({
       name: normalizedName,
@@ -154,150 +148,81 @@ createdBy: new Types.ObjectId(userId),
     product,
   };
 }*/
-//cache
-async create(
-  createProductDto: CreateProductDto,
-  userId: string,
-  files: Express.Multer.File[] = [],
-) {
-  const {
-    name,
-    slug,
-    price,
-    stock,
-    description,
-    category,
-    brand,
-  } = createProductDto;
+  //cache
+  async create(
+    createProductDto: CreateProductDto,
+    userId: string,
+    files: Express.Multer.File[] = [],
+  ) {
+    const { name, slug, price, stock, description, category, brand } =
+      createProductDto;
 
-  const normalizedName =
-    name.trim();
+    const normalizedName = name.trim();
 
-  const normalizedSlug =
-    slug.trim().toLowerCase();
+    const normalizedSlug = slug.trim().toLowerCase();
 
-  // =========================
-  // CHECK DUPLICATE NAME
-  // =========================
-
-  const existingName =
-    await this.productRepository.findByField(
+    const existingName = await this.productRepository.findByField(
       'name',
       normalizedName,
     );
 
-  if (existingName) {
-    throw new BadRequestException(
-      'Product name already exists',
-    );
-  }
+    if (existingName) {
+      throw new BadRequestException('Product name already exists');
+    }
 
-  // =========================
-  // CHECK DUPLICATE SLUG
-  // =========================
-
-  const existingSlug =
-    await this.productRepository.findByField(
+    const existingSlug = await this.productRepository.findByField(
       'slug',
       normalizedSlug,
     );
 
-  if (existingSlug) {
-    throw new BadRequestException(
-      'Product slug already exists',
-    );
-  }
+    if (existingSlug) {
+      throw new BadRequestException('Product slug already exists');
+    }
 
-  // =========================
-  // CHECK CATEGORY
-  // =========================
+    const categoryResult = await this.categoryService.findById(category);
 
-  const categoryResult =
-    await this.categoryService.findById(
-      category,
-    );
+    if (!categoryResult?.category) {
+      throw new BadRequestException('Category not found');
+    }
 
-  if (!categoryResult?.category) {
-    throw new BadRequestException(
-      'Category not found',
-    );
-  }
+    const brandResult = await this.brandService.findById(brand);
 
-  // =========================
-  // CHECK BRAND
-  // =========================
+    if (!brandResult?.brand) {
+      throw new BadRequestException('Brand not found');
+    }
 
-  const brandResult =
-    await this.brandService.findById(
-      brand,
-    );
+    const images: BaseImage[] = [];
 
-  if (!brandResult?.brand) {
-    throw new BadRequestException(
-      'Brand not found',
-    );
-  }
+    for (const file of files) {
+      const image = await this.awsService.uploadFile(file, 'products');
 
-  // =========================
-  // UPLOAD IMAGES
-  // =========================
+      images.push(image);
+    }
 
-  const images: BaseImage[] = [];
-
-  for (const file of files) {
-    const image =
-      await this.awsService.uploadFile(
-        file,
-        'products',
-      );
-
-    images.push(image);
-  }
-
-  // =========================
-  // CREATE PRODUCT
-  // =========================
-
-  const product =
-    await this.productRepository.create({
+    const product = await this.productRepository.create({
       name: normalizedName,
       slug: normalizedSlug,
       price,
       stock,
-      description:
-        description?.trim(),
+      description: description?.trim(),
 
-      category:
-        new Types.ObjectId(category),
+      category: new Types.ObjectId(category),
 
-      brand:
-        new Types.ObjectId(brand),
+      brand: new Types.ObjectId(brand),
 
       images,
 
-      createdBy:
-        new Types.ObjectId(userId),
+      createdBy: new Types.ObjectId(userId),
     });
 
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
+    await this.cacheService.deleteByPattern('products:list:*');
 
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  // =========================
-  // RETURN
-  // =========================
-
-  return {
-    message:
-      'Product created successfully',
-    product,
-  };
-}
-/*async findAll(
+    return {
+      message: 'Product created successfully',
+      product,
+    };
+  }
+  /*async findAll(
   getProductsDto: GetProductsDto,
 ) {
   const {
@@ -344,72 +269,47 @@ async create(
     },
   });
 }*/
-//cache
-async findAll(
-  getProductsDto: GetProductsDto,
-) {
-  const {
-    page = 1,
-    limit = 10,
-    search,
-    brand,
-    category,
-    sortOrder = 'desc',
-  } = getProductsDto;
+  //cache
+  async findAll(getProductsDto: GetProductsDto) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      brand,
+      category,
+      sortOrder = 'desc',
+    } = getProductsDto;
 
-  // =========================
-  // CACHE KEY
-  // =========================
+    const cacheKey = `products:list:${JSON.stringify({
+      page,
+      limit,
+      search: search ?? '',
+      brand: brand ?? '',
+      category: category ?? '',
+      sortOrder,
+    })}`;
 
-  const cacheKey = `products:list:${JSON.stringify({
-    page,
-    limit,
-    search: search ?? '',
-    brand: brand ?? '',
-    category: category ?? '',
-    sortOrder,
-  })}`;
+    const cached = await this.cacheService.get<string>(cacheKey);
 
-  // =========================
-  // CHECK CACHE
-  // =========================
+    if (cached) {
+      return JSON.parse(cached);
+    }
 
-  const cached =
-    await this.cacheService.get<string>(
-      cacheKey,
-    );
+    const filter: Record<string, any> = {};
 
-  if (cached) {
-    return JSON.parse(cached);
-  }
+    if (brand) {
+      filter.brand = brand;
+    }
 
-  // =========================
-  // BUILD FILTER
-  // =========================
+    if (category) {
+      filter.category = category;
+    }
 
-  const filter: Record<string, any> = {};
-
-  if (brand) {
-    filter.brand = brand;
-  }
-
-  if (category) {
-    filter.category = category;
-  }
-
-  // =========================
-  // GET FROM DATABASE
-  // =========================
-
-  const products =
-    await this.productRepository.paginate({
+    const products = await this.productRepository.paginate({
       page,
       limit,
       search,
-      searchFields: [
-        'name',
-        'slug',
-      ],
+      searchFields: ['name', 'slug'],
       filter,
       populate: [
         {
@@ -420,26 +320,15 @@ async findAll(
         },
       ],
       sort: {
-        createdAt:
-          sortOrder === 'asc'
-            ? 1
-            : -1,
+        createdAt: sortOrder === 'asc' ? 1 : -1,
       },
     });
 
-  // =========================
-  // SAVE IN CACHE
-  // =========================
+    await this.cacheService.set(cacheKey, JSON.stringify(products), 20);
 
-  await this.cacheService.set(
-    cacheKey,
-    JSON.stringify(products),
-    20,
-  );
-
-  return products;
-}
-/*async findById(id: string) {
+    return products;
+  }
+  /*async findById(id: string) {
   const product =
     await this.productRepository.findById(id);
 
@@ -462,73 +351,40 @@ async findAll(
     product,
   };
 }*/
-//cache
-async findById(id: string) {
-  // =========================
-  // CACHE KEY
-  // =========================
+  //cache
+  async findById(id: string) {
+    const cacheKey = `products:item:${id}`;
 
-  const cacheKey =
-    `products:item:${id}`;
+    const cached = await this.cacheService.get<string>(cacheKey);
 
-  // =========================
-  // CHECK CACHE
-  // =========================
+    if (cached) {
+      return JSON.parse(cached);
+    }
 
-  const cached =
-    await this.cacheService.get<string>(
-      cacheKey,
-    );
+    const product = await this.productRepository.findById(id);
 
-  if (cached) {
-    return JSON.parse(cached);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
+
+    await product.populate([
+      {
+        path: 'brand',
+      },
+      {
+        path: 'category',
+      },
+    ]);
+
+    const result = {
+      product,
+    };
+
+    await this.cacheService.set(cacheKey, JSON.stringify(result), 20);
+
+    return result;
   }
-
-  // =========================
-  // GET FROM DATABASE
-  // =========================
-
-  const product =
-    await this.productRepository.findById(
-      id,
-    );
-
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
-  }
-
-  // =========================
-  // POPULATE
-  // =========================
-
-  await product.populate([
-    {
-      path: 'brand',
-    },
-    {
-      path: 'category',
-    },
-  ]);
-
-  const result = {
-    product,
-  };
-
-  // =========================
-  // SAVE IN CACHE
-  // =========================
-
-  await this.cacheService.set(
-    cacheKey,
-    JSON.stringify(result),
-    20,
-  );
-
-  return result;
-}
-/*async update(
+  /*async update(
   id: string,
   updateProductDto: UpdateProductDto,
   userId: string,
@@ -555,9 +411,7 @@ async findById(id: string) {
 
   const updateData: Record<string, any> = {};
 
-  // =========================
-  // NAME
-  // =========================
+  
 
   if (name !== undefined) {
     const normalizedName =
@@ -582,9 +436,7 @@ async findById(id: string) {
       normalizedName;
   }
 
-  // =========================
-  // SLUG
-  // =========================
+  
 
   if (slug !== undefined) {
     const normalizedSlug =
@@ -609,34 +461,26 @@ async findById(id: string) {
       normalizedSlug;
   }
 
-  // =========================
-  // PRICE
-  // =========================
+  
 
   if (price !== undefined) {
     updateData.price = price;
   }
 
-  // =========================
-  // STOCK
-  // =========================
+ 
 
   if (stock !== undefined) {
     updateData.stock = stock;
   }
 
-  // =========================
-  // DESCRIPTION
-  // =========================
+  
 
   if (description !== undefined) {
     updateData.description =
       description.trim();
   }
 
-  // =========================
-  // CATEGORY
-  // =========================
+  
 
   if (category !== undefined) {
     const categoryResult =
@@ -654,9 +498,7 @@ async findById(id: string) {
       category;
   }
 
-  // =========================
-  // BRAND
-  // =========================
+  
 
   if (brand !== undefined) {
     const brandResult =
@@ -673,10 +515,7 @@ async findById(id: string) {
     updateData.brand = brand;
   }
 
-  // =========================
-  // IMAGES
-  // =========================
-
+  
   if (files.length > 0) {
     const images: BaseImage[] = [];
 
@@ -696,10 +535,7 @@ async findById(id: string) {
     ];
   }
 
-  // =========================
-  // UPDATE
-  // =========================
-
+  
   const updatedProduct =
     await this.productRepository.updateById(
       id,
@@ -712,206 +548,112 @@ async findById(id: string) {
     product: updatedProduct,
   };
 }*/
-//cache
-async update(
-  id: string,
-  updateProductDto: UpdateProductDto,
-  userId: string,
-  files: Express.Multer.File[] = [],
-) {
-  const product =
-    await this.productRepository.findById(id);
+  //cache
+  async update(
+    id: string,
+    updateProductDto: UpdateProductDto,
+    userId: string,
+    files: Express.Multer.File[] = [],
+  ) {
+    const product = await this.productRepository.findById(id);
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
-  }
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  const {
-    name,
-    slug,
-    price,
-    stock,
-    description,
-    category,
-    brand,
-  } = updateProductDto;
+    const { name, slug, price, stock, description, category, brand } =
+      updateProductDto;
 
-  const updateData: Record<string, any> = {};
+    const updateData: Record<string, any> = {};
 
-  // =========================
-  // NAME
-  // =========================
+    if (name !== undefined) {
+      const normalizedName = name.trim();
 
-  if (name !== undefined) {
-    const normalizedName =
-      name.trim();
-
-    const existingName =
-      await this.productRepository.findByField(
+      const existingName = await this.productRepository.findByField(
         'name',
         normalizedName,
       );
 
-    if (
-      existingName &&
-      existingName._id.toString() !== id
-    ) {
-      throw new BadRequestException(
-        'Product name already exists',
-      );
+      if (existingName && existingName._id.toString() !== id) {
+        throw new BadRequestException('Product name already exists');
+      }
+
+      updateData.name = normalizedName;
     }
 
-    updateData.name =
-      normalizedName;
-  }
+    if (slug !== undefined) {
+      const normalizedSlug = slug.trim().toLowerCase();
 
-  // =========================
-  // SLUG
-  // =========================
-
-  if (slug !== undefined) {
-    const normalizedSlug =
-      slug.trim().toLowerCase();
-
-    const existingSlug =
-      await this.productRepository.findByField(
+      const existingSlug = await this.productRepository.findByField(
         'slug',
         normalizedSlug,
       );
 
-    if (
-      existingSlug &&
-      existingSlug._id.toString() !== id
-    ) {
-      throw new BadRequestException(
-        'Product slug already exists',
-      );
+      if (existingSlug && existingSlug._id.toString() !== id) {
+        throw new BadRequestException('Product slug already exists');
+      }
+
+      updateData.slug = normalizedSlug;
     }
 
-    updateData.slug =
-      normalizedSlug;
-  }
-
-  // =========================
-  // PRICE
-  // =========================
-
-  if (price !== undefined) {
-    updateData.price = price;
-  }
-
-  // =========================
-  // STOCK
-  // =========================
-
-  if (stock !== undefined) {
-    updateData.stock = stock;
-  }
-
-  // =========================
-  // DESCRIPTION
-  // =========================
-
-  if (description !== undefined) {
-    updateData.description =
-      description.trim();
-  }
-
-  // =========================
-  // CATEGORY
-  // =========================
-
-  if (category !== undefined) {
-    const categoryResult =
-      await this.categoryService.findById(
-        category,
-      );
-
-    if (!categoryResult?.category) {
-      throw new BadRequestException(
-        'Category not found',
-      );
+    if (price !== undefined) {
+      updateData.price = price;
     }
 
-    updateData.category =
-      category;
-  }
-
-  // =========================
-  // BRAND
-  // =========================
-
-  if (brand !== undefined) {
-    const brandResult =
-      await this.brandService.findById(
-        brand,
-      );
-
-    if (!brandResult?.brand) {
-      throw new BadRequestException(
-        'Brand not found',
-      );
+    if (stock !== undefined) {
+      updateData.stock = stock;
     }
 
-    updateData.brand = brand;
-  }
-
-  // =========================
-  // IMAGES
-  // =========================
-
-  if (files.length > 0) {
-    const images: BaseImage[] = [];
-
-    for (const file of files) {
-      const image =
-        await this.awsService.uploadFile(
-          file,
-          'products',
-        );
-
-      images.push(image);
+    if (description !== undefined) {
+      updateData.description = description.trim();
     }
 
-    updateData.images = [
-      ...(product.images ?? []),
-      ...images,
-    ];
-  }
+    if (category !== undefined) {
+      const categoryResult = await this.categoryService.findById(category);
 
-  // =========================
-  // UPDATE
-  // =========================
+      if (!categoryResult?.category) {
+        throw new BadRequestException('Category not found');
+      }
 
-  const updatedProduct =
-    await this.productRepository.updateById(
+      updateData.category = category;
+    }
+
+    if (brand !== undefined) {
+      const brandResult = await this.brandService.findById(brand);
+
+      if (!brandResult?.brand) {
+        throw new BadRequestException('Brand not found');
+      }
+
+      updateData.brand = brand;
+    }
+
+    if (files.length > 0) {
+      const images: BaseImage[] = [];
+
+      for (const file of files) {
+        const image = await this.awsService.uploadFile(file, 'products');
+
+        images.push(image);
+      }
+
+      updateData.images = [...(product.images ?? []), ...images];
+    }
+
+    const updatedProduct = await this.productRepository.updateById(
       id,
       updateData,
     );
-// =========================
-// INVALIDATE PRODUCT CACHE
-// =========================
 
-await this.cacheService.delete(
-  `products:item:${id}`,
-);
+    await this.cacheService.delete(`products:item:${id}`);
 
-// =========================
-// INVALIDATE PRODUCTS LIST CACHE
-// =========================
-
-await this.cacheService.deleteByPattern(
-  'products:list:*',
-);
-  return {
-    message:
-      'Product updated successfully',
-    product: updatedProduct,
-  };
-}
-/*async delete(id: string) {
+    await this.cacheService.deleteByPattern('products:list:*');
+    return {
+      message: 'Product updated successfully',
+      product: updatedProduct,
+    };
+  }
+  /*async delete(id: string) {
   const product =
     await this.productRepository.findById(id);
 
@@ -934,59 +676,28 @@ await this.cacheService.deleteByPattern(
       'Product deleted successfully',
   };
 }*/
-//cache
-async delete(id: string) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async delete(id: string) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
-  }
-
-  // =========================
-  // SOFT DELETE
-  // =========================
-
-  await this.productRepository.updateById(
-    id,
-    {
+    await this.productRepository.updateById(id, {
       isDeleted: true,
       deletedAt: new Date(),
-    },
-  );
+    });
 
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
+    await this.cacheService.delete(`products:item:${id}`);
 
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
+    await this.cacheService.deleteByPattern('products:list:*');
 
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  // =========================
-  // RETURN
-  // =========================
-
-  return {
-    message:
-      'Product deleted successfully',
-  };
-}
-/*async restore(id: string) {
+    return {
+      message: 'Product deleted successfully',
+    };
+  }
+  /*async restore(id: string) {
   const product =
     await this.productRepository.restore(id);
 
@@ -1002,44 +713,24 @@ async delete(id: string) {
     product,
   };
 }*/
-//cache
-async restore(id: string) {
-  // =========================
-  // RESTORE PRODUCT
-  // =========================
+  //cache
+  async restore(id: string) {
+    const product = await this.productRepository.restore(id);
 
-  const product =
-    await this.productRepository.restore(id);
+    if (!product) {
+      throw new NotFoundException('Deleted product not found');
+    }
 
-  if (!product) {
-    throw new NotFoundException(
-      'Deleted product not found',
-    );
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product restored successfully',
+      product,
+    };
   }
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-   `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product restored successfully',
-    product,
-  };
-}
-/*async hardDelete(id: string) {
+  /*async hardDelete(id: string) {
   const product =
     await this.productRepository.findById(id);
 
@@ -1056,51 +747,25 @@ async restore(id: string) {
       'Product permanently deleted successfully',
   };
 }*/
-//cache
-async hardDelete(id: string) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async hardDelete(id: string) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    await this.productRepository.hardDelete(id);
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product permanently deleted successfully',
+    };
   }
-
-  // =========================
-  // HARD DELETE
-  // =========================
-
-  await this.productRepository.hardDelete(
-    id,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product permanently deleted successfully',
-  };
-}
-/*async addImages(
+  /*async addImages(
   id: string,
   files: Express.Multer.File[] = [],
 ) {
@@ -1148,88 +813,40 @@ async hardDelete(id: string) {
     product: updatedProduct,
   };
 }*/
-//cache
-async addImages(
-  id: string,
-  files: Express.Multer.File[] = [],
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async addImages(id: string, files: Express.Multer.File[] = []) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (!files.length) {
+      throw new BadRequestException('At least one image is required');
+    }
+
+    const images: BaseImage[] = [];
+
+    for (const file of files) {
+      const image = await this.awsService.uploadFile(file, 'products');
+
+      images.push(image);
+    }
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      images: [...(product.images ?? []), ...images],
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product images added successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK FILES
-  // =========================
-
-  if (!files.length) {
-    throw new BadRequestException(
-      'At least one image is required',
-    );
-  }
-
-  // =========================
-  // UPLOAD IMAGES
-  // =========================
-
-  const images: BaseImage[] = [];
-
-  for (const file of files) {
-    const image =
-      await this.awsService.uploadFile(
-        file,
-        'products',
-      );
-
-    images.push(image);
-  }
-
-  // =========================
-  // UPDATE PRODUCT
-  // =========================
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        images: [
-          ...(product.images ?? []),
-          ...images,
-        ],
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product images added successfully',
-    product: updatedProduct,
-  };
-}
-/*async deleteImage(
+  /*async deleteImage(
   id: string,
   deleteProductImageDto: DeleteProductImageDto,
 ) {
@@ -1279,94 +896,40 @@ async addImages(
     product: updatedProduct,
   };
 }*/
-//cache
-async deleteImage(
-  id: string,
-  deleteProductImageDto: DeleteProductImageDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async deleteImage(id: string, deleteProductImageDto: DeleteProductImageDto) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    const { key } = deleteProductImageDto;
+
+    const imageExists = product.images?.some((image) => image.key === key);
+
+    if (!imageExists) {
+      throw new NotFoundException('Product image not found');
+    }
+
+    await this.awsService.deleteFile(key);
+
+    const updatedImages = product.images.filter((image) => image.key !== key);
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      images: updatedImages,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product image deleted successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // GET IMAGE KEY
-  // =========================
-
-  const { key } =
-    deleteProductImageDto;
-
-  // =========================
-  // CHECK IMAGE
-  // =========================
-
-  const imageExists =
-    product.images?.some(
-      (image) => image.key === key,
-    );
-
-  if (!imageExists) {
-    throw new NotFoundException(
-      'Product image not found',
-    );
-  }
-
-  // =========================
-  // DELETE IMAGE FROM S3
-  // =========================
-
-  await this.awsService.deleteFile(
-    key,
-  );
-
-  // =========================
-  // REMOVE IMAGE FROM MONGODB
-  // =========================
-
-  const updatedImages =
-    product.images.filter(
-      (image) => image.key !== key,
-    );
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        images: updatedImages,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product image deleted successfully',
-    product: updatedProduct,
-  };
-}
-/*async replaceImage(
+  /*async replaceImage(
   id: string,
   replaceProductImageDto: ReplaceProductImageDto,
   file: Express.Multer.File,
@@ -1432,113 +995,53 @@ async deleteImage(
     product: updatedProduct,
   };
 }*/
-//cache
-async replaceImage(
-  id: string,
-  replaceProductImageDto: ReplaceProductImageDto,
-  file: Express.Multer.File,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async replaceImage(
+    id: string,
+    replaceProductImageDto: ReplaceProductImageDto,
+    file: Express.Multer.File,
+  ) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (!file) {
+      throw new BadRequestException('New image is required');
+    }
+
+    const { key } = replaceProductImageDto;
+
+    const imageIndex =
+      product.images?.findIndex((image) => image.key === key) ?? -1;
+
+    if (imageIndex === -1) {
+      throw new NotFoundException('Product image not found');
+    }
+
+    const newImage = await this.awsService.uploadFile(file, 'products');
+
+    await this.awsService.deleteFile(key);
+
+    const updatedImages = [...(product.images ?? [])];
+
+    updatedImages[imageIndex] = newImage;
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      images: updatedImages,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product image replaced successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK FILE
-  // =========================
-
-  if (!file) {
-    throw new BadRequestException(
-      'New image is required',
-    );
-  }
-
-  const { key } =
-    replaceProductImageDto;
-
-  // =========================
-  // FIND IMAGE
-  // =========================
-
-  const imageIndex =
-    product.images?.findIndex(
-      (image) => image.key === key,
-    ) ?? -1;
-
-  if (imageIndex === -1) {
-    throw new NotFoundException(
-      'Product image not found',
-    );
-  }
-
-  // =========================
-  // UPLOAD NEW IMAGE
-  // =========================
-
-  const newImage =
-    await this.awsService.uploadFile(
-      file,
-      'products',
-    );
-
-  // =========================
-  // DELETE OLD IMAGE FROM S3
-  // =========================
-
-  await this.awsService.deleteFile(
-    key,
-  );
-
-  // =========================
-  // REPLACE IMAGE
-  // =========================
-
-  const updatedImages = [
-    ...(product.images ?? []),
-  ];
-
-  updatedImages[imageIndex] =
-    newImage;
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        images: updatedImages,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product image replaced successfully',
-    product: updatedProduct,
-  };
-}
-/*async setMainImage(
+  /*async setMainImage(
   id: string,
   setMainProductImageDto: SetMainProductImageDto,
 ) {
@@ -1579,81 +1082,39 @@ async replaceImage(
     product: updatedProduct,
   };
 }*/
-//cache
-async setMainImage(
-  id: string,
-  setMainProductImageDto: SetMainProductImageDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async setMainImage(
+    id: string,
+    setMainProductImageDto: SetMainProductImageDto,
+  ) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    const { key } = setMainProductImageDto;
+
+    const imageExists = product.images?.some((image) => image.key === key);
+
+    if (!imageExists) {
+      throw new NotFoundException('Product image not found');
+    }
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      mainImageKey: key,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Main product image updated successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // GET IMAGE KEY
-  // =========================
-
-  const { key } =
-    setMainProductImageDto;
-
-  // =========================
-  // CHECK IMAGE
-  // =========================
-
-  const imageExists =
-    product.images?.some(
-      (image) => image.key === key,
-    );
-
-  if (!imageExists) {
-    throw new NotFoundException(
-      'Product image not found',
-    );
-  }
-
-  // =========================
-  // UPDATE MAIN IMAGE
-  // =========================
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        mainImageKey: key,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Main product image updated successfully',
-    product: updatedProduct,
-  };
-}
-/*async deactivate(id: string) {
+  /*async deactivate(id: string) {
   const product =
     await this.productRepository.findById(id);
 
@@ -1683,66 +1144,32 @@ async setMainImage(
     product: updatedProduct,
   };
 }*/
-//cache
-async deactivate(id: string) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async deactivate(id: string) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (!product.isActive) {
+      throw new BadRequestException('Product is already inactive');
+    }
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      isActive: false,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product deactivated successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK CURRENT STATUS
-  // =========================
-
-  if (!product.isActive) {
-    throw new BadRequestException(
-      'Product is already inactive',
-    );
-  }
-
-  // =========================
-  // DEACTIVATE
-  // =========================
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        isActive: false,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product deactivated successfully',
-    product: updatedProduct,
-  };
-}
-/*async activate(id: string) {
+  /*async activate(id: string) {
   const product =
     await this.productRepository.findById(id);
 
@@ -1772,66 +1199,32 @@ async deactivate(id: string) {
     product: updatedProduct,
   };
 }*/
-//cache
-async activate(id: string) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async activate(id: string) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (product.isActive) {
+      throw new BadRequestException('Product is already active');
+    }
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      isActive: true,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product activated successfully',
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK CURRENT STATUS
-  // =========================
-
-  if (product.isActive) {
-    throw new BadRequestException(
-      'Product is already active',
-    );
-  }
-
-  // =========================
-  // ACTIVATE
-  // =========================
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        isActive: true,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product activated successfully',
-    product: updatedProduct,
-  };
-}
-/*async increaseStock(
+  /*async increaseStock(
   id: string,
   increaseStockDto: IncreaseStockDto,
 ) {
@@ -1870,75 +1263,39 @@ async activate(id: string) {
     product: updatedProduct,
   };
 }*/
-//cache
-async increaseStock(
-  id: string,
-  increaseStockDto: IncreaseStockDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async increaseStock(id: string, increaseStockDto: IncreaseStockDto) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
-  }
+    if (!product.isActive) {
+      throw new BadRequestException(
+        'Cannot update stock of an inactive product',
+      );
+    }
 
-  // =========================
-  // CHECK ACTIVE
-  // =========================
+    const { quantity } = increaseStockDto;
 
-  if (!product.isActive) {
-    throw new BadRequestException(
-      'Cannot update stock of an inactive product',
-    );
-  }
-
-  // =========================
-  // INCREASE STOCK
-  // =========================
-
-  const { quantity } =
-    increaseStockDto;
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        $inc: {
-          stock: quantity,
-        },
+    const updatedProduct = await this.productRepository.updateById(id, {
+      $inc: {
+        stock: quantity,
       },
-    );
+    });
 
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
+    await this.cacheService.delete(`products:item:${id}`);
 
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
+    await this.cacheService.deleteByPattern('products:list:*');
 
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product stock increased successfully',
-    stock: updatedProduct?.stock,
-    product: updatedProduct,
-  };
-}
-/*async decreaseStock(
+    return {
+      message: 'Product stock increased successfully',
+      stock: updatedProduct?.stock,
+      product: updatedProduct,
+    };
+  }
+  /*async decreaseStock(
   id: string,
   decreaseStockDto: DecreaseStockDto,
 ) {
@@ -1983,85 +1340,45 @@ async increaseStock(
     product: updatedProduct,
   };
 }*/
-//cache
-async decreaseStock(
-  id: string,
-  decreaseStockDto: DecreaseStockDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async decreaseStock(id: string, decreaseStockDto: DecreaseStockDto) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
-  }
+    if (!product.isActive) {
+      throw new BadRequestException(
+        'Cannot update stock of an inactive product',
+      );
+    }
 
-  // =========================
-  // CHECK ACTIVE
-  // =========================
+    const { quantity } = decreaseStockDto;
 
-  if (!product.isActive) {
-    throw new BadRequestException(
-      'Cannot update stock of an inactive product',
-    );
-  }
+    if (product.stock < quantity) {
+      throw new BadRequestException(
+        `Insufficient stock. Available stock: ${product.stock}`,
+      );
+    }
 
-  // =========================
-  // CHECK STOCK
-  // =========================
-
-  const { quantity } =
-    decreaseStockDto;
-
-  if (product.stock < quantity) {
-    throw new BadRequestException(
-      `Insufficient stock. Available stock: ${product.stock}`,
-    );
-  }
-
-  // =========================
-  // DECREASE STOCK
-  // =========================
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        $inc: {
-          stock: -quantity,
-        },
+    const updatedProduct = await this.productRepository.updateById(id, {
+      $inc: {
+        stock: -quantity,
       },
-    );
+    });
 
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
+    await this.cacheService.delete(`products:item:${id}`);
 
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
+    await this.cacheService.deleteByPattern('products:list:*');
 
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product stock decreased successfully',
-    stock: updatedProduct?.stock,
-    product: updatedProduct,
-  };
-}
-/*async setStock(
+    return {
+      message: 'Product stock decreased successfully',
+      stock: updatedProduct?.stock,
+      product: updatedProduct,
+    };
+  }
+  /*async setStock(
   id: string,
   setStockDto: SetStockDto,
 ) {
@@ -2097,73 +1414,37 @@ async decreaseStock(
     product: updatedProduct,
   };
 }*/
-//cache
-async setStock(
-  id: string,
-  setStockDto: SetStockDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async setStock(id: string, setStockDto: SetStockDto) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (!product.isActive) {
+      throw new BadRequestException(
+        'Cannot update stock of an inactive product',
+      );
+    }
+
+    const { stock } = setStockDto;
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      stock,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product stock updated successfully',
+      stock: updatedProduct?.stock,
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK ACTIVE
-  // =========================
-
-  if (!product.isActive) {
-    throw new BadRequestException(
-      'Cannot update stock of an inactive product',
-    );
-  }
-
-  // =========================
-  // SET STOCK
-  // =========================
-
-  const { stock } =
-    setStockDto;
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        stock,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product stock updated successfully',
-    stock: updatedProduct?.stock,
-    product: updatedProduct,
-  };
-}
-/*async updatePrice(
+  /*async updatePrice(
   id: string,
   updateProductPriceDto: UpdateProductPriceDto,
 ) {
@@ -2200,70 +1481,34 @@ async setStock(
     product: updatedProduct,
   };
 }*/
-//cache
-async updatePrice(
-  id: string,
-  updateProductPriceDto: UpdateProductPriceDto,
-) {
-  // =========================
-  // GET PRODUCT
-  // =========================
+  //cache
+  async updatePrice(id: string, updateProductPriceDto: UpdateProductPriceDto) {
+    const product = await this.productRepository.findById(id);
 
-  const product =
-    await this.productRepository.findById(id);
+    if (!product || product.isDeleted) {
+      throw new NotFoundException('Product not found');
+    }
 
-  if (!product || product.isDeleted) {
-    throw new NotFoundException(
-      'Product not found',
-    );
+    if (!product.isActive) {
+      throw new BadRequestException(
+        'Cannot update price of an inactive product',
+      );
+    }
+
+    const { price } = updateProductPriceDto;
+
+    const updatedProduct = await this.productRepository.updateById(id, {
+      price,
+    });
+
+    await this.cacheService.delete(`products:item:${id}`);
+
+    await this.cacheService.deleteByPattern('products:list:*');
+
+    return {
+      message: 'Product price updated successfully',
+      price: updatedProduct?.price,
+      product: updatedProduct,
+    };
   }
-
-  // =========================
-  // CHECK ACTIVE
-  // =========================
-
-  if (!product.isActive) {
-    throw new BadRequestException(
-      'Cannot update price of an inactive product',
-    );
-  }
-
-  // =========================
-  // UPDATE PRICE
-  // =========================
-
-  const { price } =
-    updateProductPriceDto;
-
-  const updatedProduct =
-    await this.productRepository.updateById(
-      id,
-      {
-        price,
-      },
-    );
-
-  // =========================
-  // INVALIDATE PRODUCT CACHE
-  // =========================
-
-  await this.cacheService.delete(
-    `products:item:${id}`,
-  );
-
-  // =========================
-  // INVALIDATE PRODUCTS LIST CACHE
-  // =========================
-
-  await this.cacheService.deleteByPattern(
-    'products:list:*',
-  );
-
-  return {
-    message:
-      'Product price updated successfully',
-    price: updatedProduct?.price,
-    product: updatedProduct,
-  };
-}
 }

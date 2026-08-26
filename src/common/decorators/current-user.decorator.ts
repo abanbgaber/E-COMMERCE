@@ -1,13 +1,7 @@
-import {
-  createParamDecorator,
-  ExecutionContext,
-} from '@nestjs/common';
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 
 export const CurrentUser = createParamDecorator(
-  (
-    data: string | undefined,
-    ctx: ExecutionContext,
-  ) => {
+  (data: string | undefined, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest();
 
     const user = request.user;
@@ -15,20 +9,3 @@ export const CurrentUser = createParamDecorator(
     return data ? user?.[data] : user;
   },
 );
-/*import {
-  createParamDecorator,
-  ExecutionContext,
-} from '@nestjs/common';
-
-export const CurrentUser = createParamDecorator(
-  (
-    data: keyof Express.User | undefined,
-    ctx: ExecutionContext,
-  ) => {
-    const request = ctx.switchToHttp().getRequest();
-
-    const user = request.user;
-
-    return data ? user?.[data] : user;
-  },
-);*/

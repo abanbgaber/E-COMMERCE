@@ -1,9 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import {
-  Product,
-  ProductSchema,
-} from './models/product.schema';
+import { Product, ProductSchema } from './models/product.schema';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ProductRepository } from './product.repository';
@@ -20,18 +17,10 @@ import { CacheModule } from '../../common/cache/cache.module';
     ]),
     CategoryModule,
     BrandModule,
-    CacheModule
+    CacheModule,
   ],
-  controllers: [
-    ProductController,
-  ],
-  providers: [
-    ProductService,
-    ProductRepository,
-  ],
-  exports: [
-    ProductService,
-    ProductRepository,
-  ],
+  controllers: [ProductController],
+  providers: [ProductService, ProductRepository],
+  exports: [ProductService, ProductRepository],
 })
 export class ProductModule {}

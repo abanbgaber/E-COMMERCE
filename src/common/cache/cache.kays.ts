@@ -1,7 +1,5 @@
 export const CacheKeys = {
-  product: (id: string) =>
-    `product:${id}`,
+  product: (id: string) => `product:${id}`,
 
-  productsList: (hash: string) =>
-    `products:list:${hash}`,
+  productsList: (hash: string) => `products:list:${hash}`,
 };

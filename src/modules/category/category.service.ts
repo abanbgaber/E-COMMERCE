@@ -5,7 +5,12 @@ import {
 } from '@nestjs/common';
 import { AwsService } from '../../common/aws/aws.service';
 import { CategoryRepository } from './category.repository';
-import { CategoryQueryDto, CreateCategoryDto, GetCategoriesDto, UpdateCategoryDto } from './dto/category.dto';
+import {
+  CategoryQueryDto,
+  CreateCategoryDto,
+  GetCategoriesDto,
+  UpdateCategoryDto,
+} from './dto/category.dto';
 @Injectable()
 export class CategoryService {
   constructor(
@@ -13,78 +18,44 @@ export class CategoryService {
     private readonly awsService: AwsService,
   ) {}
   async create(
-  createCategoryDto: CreateCategoryDto,
-  userId: string,
-  file?: Express.Multer.File,
-) {
-  const {
-    name,
-    slug,
-    description,
-  } = createCategoryDto;
+    createCategoryDto: CreateCategoryDto,
+    userId: string,
+    file?: Express.Multer.File,
+  ) {
+    const { name, slug, description } = createCategoryDto;
 
-  const normalizedName =
-    name.trim();
+    const normalizedName = name.trim();
 
-  const normalizedSlug =
-    slug.trim().toLowerCase();
+    const normalizedSlug = slug.trim().toLowerCase();
 
-  // =========================
-  // CHECK DUPLICATE NAME
-  // =========================
-
-  const existingName =
-    await this.categoryRepository.findByField(
+    const existingName = await this.categoryRepository.findByField(
       'name',
       normalizedName,
     );
 
-  if (existingName) {
-    throw new BadRequestException(
-      'Category name already exists',
-    );
-  }
+    if (existingName) {
+      throw new BadRequestException('Category name already exists');
+    }
 
-  // =========================
-  // CHECK DUPLICATE SLUG
-  // =========================
-
-  const existingSlug =
-    await this.categoryRepository.findByField(
+    const existingSlug = await this.categoryRepository.findByField(
       'slug',
       normalizedSlug,
     );
 
-  if (existingSlug) {
-    throw new BadRequestException(
-      'Category slug already exists',
-    );
-  }
+    if (existingSlug) {
+      throw new BadRequestException('Category slug already exists');
+    }
 
-  // =========================
-  // UPLOAD IMAGE
-  // =========================
+    let image;
 
-  let image;
+    if (file) {
+      image = await this.awsService.uploadFile(file, 'categories');
+    }
 
-  if (file) {
-    image =
-      await this.awsService.uploadFile(
-        file,
-        'categories',
-      );
-  }
-
-  // =========================
-  // CREATE CATEGORY
-  // =========================
-
-  const category =
-    await this.categoryRepository.create({
+    const category = await this.categoryRepository.create({
       name: normalizedName,
       slug: normalizedSlug,
-      description:
-        description?.trim(),
+      description: description?.trim(),
 
       createdBy: userId,
 
@@ -93,219 +64,144 @@ export class CategoryService {
       }),
     });
 
-  return {
-    message:
-      'Category created successfully',
-    category,
-  };
-}
-async findAll(
-  getCategoriesDto: GetCategoriesDto,
-) {
-  const {
-    page = 1,
-    limit = 10,
-    search,
-    sortOrder = 'desc',
-  } = getCategoriesDto;
-
-  return this.categoryRepository.paginate({
-    page,
-    limit,
-    search,
-    searchFields: [
-      'name',
-      'slug',
-    ],
-    sort: {
-      createdAt:
-        sortOrder === 'asc'
-          ? 1
-          : -1,
-    },
-  });
-}
-async findById(id: string) {
-  const category =
-    await this.categoryRepository.findById(id);
-
-  if (!category || category.isDeleted) {
-    throw new NotFoundException(
-      'Category not found',
-    );
+    return {
+      message: 'Category created successfully',
+      category,
+    };
   }
+  async findAll(getCategoriesDto: GetCategoriesDto) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortOrder = 'desc',
+    } = getCategoriesDto;
 
-  return {
-    category,
-  };
-}
-async update(
-  id: string,
-  updateCategoryDto: UpdateCategoryDto,
-  file?: Express.Multer.File,
-) {
-  const category =
-    await this.categoryRepository.findById(id);
-
-  if (!category || category.isDeleted) {
-    throw new NotFoundException(
-      'Category not found',
-    );
+    return this.categoryRepository.paginate({
+      page,
+      limit,
+      search,
+      searchFields: ['name', 'slug'],
+      sort: {
+        createdAt: sortOrder === 'asc' ? 1 : -1,
+      },
+    });
   }
+  async findById(id: string) {
+    const category = await this.categoryRepository.findById(id);
 
-  const {
-    name,
-    slug,
-    description,
-  } = updateCategoryDto;
+    if (!category || category.isDeleted) {
+      throw new NotFoundException('Category not found');
+    }
 
-  const updateData: Record<string, any> = {};
+    return {
+      category,
+    };
+  }
+  async update(
+    id: string,
+    updateCategoryDto: UpdateCategoryDto,
+    file?: Express.Multer.File,
+  ) {
+    const category = await this.categoryRepository.findById(id);
 
-  // =========================
-  // NAME
-  // =========================
+    if (!category || category.isDeleted) {
+      throw new NotFoundException('Category not found');
+    }
 
-  if (name !== undefined) {
-    const normalizedName = name.trim();
+    const { name, slug, description } = updateCategoryDto;
 
-    const existingName =
-      await this.categoryRepository.findByField(
+    const updateData: Record<string, any> = {};
+
+    if (name !== undefined) {
+      const normalizedName = name.trim();
+
+      const existingName = await this.categoryRepository.findByField(
         'name',
         normalizedName,
       );
 
-    if (
-      existingName &&
-      existingName._id.toString() !== id
-    ) {
-      throw new BadRequestException(
-        'Category name already exists',
-      );
+      if (existingName && existingName._id.toString() !== id) {
+        throw new BadRequestException('Category name already exists');
+      }
+
+      updateData.name = normalizedName;
     }
 
-    updateData.name = normalizedName;
-  }
+    if (slug !== undefined) {
+      const normalizedSlug = slug.trim().toLowerCase();
 
-  // =========================
-  // SLUG
-  // =========================
-
-  if (slug !== undefined) {
-    const normalizedSlug =
-      slug.trim().toLowerCase();
-
-    const existingSlug =
-      await this.categoryRepository.findByField(
+      const existingSlug = await this.categoryRepository.findByField(
         'slug',
         normalizedSlug,
       );
 
-    if (
-      existingSlug &&
-      existingSlug._id.toString() !== id
-    ) {
-      throw new BadRequestException(
-        'Category slug already exists',
-      );
+      if (existingSlug && existingSlug._id.toString() !== id) {
+        throw new BadRequestException('Category slug already exists');
+      }
+
+      updateData.slug = normalizedSlug;
     }
 
-    updateData.slug = normalizedSlug;
-  }
+    if (description !== undefined) {
+      updateData.description = description.trim();
+    }
 
-  // =========================
-  // DESCRIPTION
-  // =========================
+    if (file) {
+      const image = await this.awsService.uploadFile(file, 'categories');
 
-  if (description !== undefined) {
-    updateData.description =
-      description.trim();
-  }
+      updateData.image = image;
+    }
 
-  // =========================
-  // IMAGE
-  // =========================
-
-  if (file) {
-    const image =
-      await this.awsService.uploadFile(
-        file,
-        'categories',
-      );
-
-    updateData.image = image;
-  }
-
-  // =========================
-  // UPDATE
-  // =========================
-
-  const updatedCategory =
-    await this.categoryRepository.updateById(
+    const updatedCategory = await this.categoryRepository.updateById(
       id,
       updateData,
     );
 
-  return {
-    message:
-      'Category updated successfully',
-    category: updatedCategory,
-  };
-}
-async delete(id: string) {
-  const category =
-    await this.categoryRepository.findById(id);
-
-  if (!category || category.isDeleted) {
-    throw new NotFoundException(
-      'Category not found',
-    );
+    return {
+      message: 'Category updated successfully',
+      category: updatedCategory,
+    };
   }
+  async delete(id: string) {
+    const category = await this.categoryRepository.findById(id);
 
-  await this.categoryRepository.updateById(
-    id,
-    {
+    if (!category || category.isDeleted) {
+      throw new NotFoundException('Category not found');
+    }
+
+    await this.categoryRepository.updateById(id, {
       isDeleted: true,
       deletedAt: new Date(),
-    },
-  );
+    });
 
-  return {
-    message:
-      'Category deleted successfully',
-  };
-}
-async restore(id: string) {
-  const category =
-    await this.categoryRepository.restore(id);
-
-  if (!category) {
-    throw new NotFoundException(
-      'Deleted category not found',
-    );
+    return {
+      message: 'Category deleted successfully',
+    };
   }
+  async restore(id: string) {
+    const category = await this.categoryRepository.restore(id);
 
-  return {
-    message:
-      'Category restored successfully',
-    category,
-  };
-}
-async hardDelete(id: string) {
-  const category =
-    await this.categoryRepository.findById(id);
+    if (!category) {
+      throw new NotFoundException('Deleted category not found');
+    }
 
-  if (!category) {
-    throw new NotFoundException(
-      'Category not found',
-    );
+    return {
+      message: 'Category restored successfully',
+      category,
+    };
   }
+  async hardDelete(id: string) {
+    const category = await this.categoryRepository.findById(id);
 
-  await this.categoryRepository.hardDelete(id);
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
 
-  return {
-    message:
-      'Category permanently deleted successfully',
-  };
-}
-  
+    await this.categoryRepository.hardDelete(id);
+
+    return {
+      message: 'Category permanently deleted successfully',
+    };
+  }
 }

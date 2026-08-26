@@ -1,21 +1,8 @@
 import { Permission } from '../enums/permission.enums';
 import { Role } from '../enums/user.enums';
 
-export const ROLE_PERMISSIONS: Record<
-  Role,
-  Permission[]
-> = {
-  // =========================
-  // SUPER ADMIN
-  // =========================
-
-  [Role.SUPER_ADMIN]: Object.values(
-    Permission,
-  ),
-
-  // =========================
-  // ADMIN
-  // =========================
+export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  [Role.SUPER_ADMIN]: Object.values(Permission),
 
   [Role.ADMIN]: [
     Permission.READ_USER,
@@ -40,10 +27,6 @@ export const ROLE_PERMISSIONS: Record<
     Permission.UPDATE_ORDER_STATUS,
   ],
 
-  // =========================
-  // CUSTOMER
-  // =========================
-
   [Role.CUSTOMER]: [
     Permission.READ_PRODUCT,
     Permission.READ_CATEGORY,
@@ -53,4 +36,4 @@ export const ROLE_PERMISSIONS: Record<
     Permission.UPDATE_ORDER,
     Permission.CANCEL_ORDER,
   ],
-}
+};

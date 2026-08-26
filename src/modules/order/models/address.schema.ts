@@ -1,8 +1,4 @@
-import {
-  Prop,
-  Schema,
-  SchemaFactory,
-} from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 @Schema({
   _id: false,
@@ -73,5 +69,4 @@ export class Address {
   notes?: string;
 }
 
-export const AddressSchema =
-  SchemaFactory.createForClass(Address);
+export const AddressSchema = SchemaFactory.createForClass(Address);

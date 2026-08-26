@@ -1,5 +1,5 @@
 import {
-    IsArray,
+  IsArray,
   IsInt,
   IsMongoId,
   IsNotEmpty,

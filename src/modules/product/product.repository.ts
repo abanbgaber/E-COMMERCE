@@ -8,9 +8,7 @@ import { Product } from './models/product.schema';
 import { ProductDocument } from './models/product.type';
 
 @Injectable()
-export class ProductRepository
-  extends BaseRepository<ProductDocument>
-{
+export class ProductRepository extends BaseRepository<ProductDocument> {
   constructor(
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,

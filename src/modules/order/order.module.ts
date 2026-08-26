@@ -23,18 +23,10 @@ import { StripeModule } from '../../stripe/stripe.module';
     ProductModule,
   ],
 
-  controllers: [
-    OrderController,
-  ],
+  controllers: [OrderController],
 
-  providers: [
-    OrderService,
-    OrderRepository,
-  ],
+  providers: [OrderService, OrderRepository],
 
-  exports: [
-    OrderService,
-    OrderRepository,
-  ],
+  exports: [OrderService, OrderRepository],
 })
 export class OrderModule {}
